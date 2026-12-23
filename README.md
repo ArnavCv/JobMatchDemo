@@ -4,16 +4,23 @@ A two-sided hiring platform built around mutual interest.
 
 Job seekers swipe through job postings. Recruiters review the candidates who showed interest in their jobs and swipe on them in turn. A match is made only when both sides say yes, and contact details are shared only after a match.
 
-Status: backend is complete, React frontend is next.
+Mobile first, works on desktop too. Light theme, swipe cards, and an "It's a match" moment when both sides say yes.
 
 ---
 
 ## Stack
 
+**Backend**
 - FastAPI
 - PostgreSQL + SQLAlchemy 2.0
 - JWT auth (PyJWT), passwords hashed with Argon2 (pwdlib)
 - Uploads stored on local disk, served from `/static`
+
+**Frontend**
+- React + TypeScript, built with Vite
+- Tailwind CSS for the design tokens (colors, spacing, Montserrat)
+- Motion for the swipe gestures and animations
+- React Router
 
 ## How it works
 
@@ -28,7 +35,8 @@ Recruiter likes the seeker back -> Match created -> both see it in /matches
 - One swipe per job/candidate, no redoing it.
 - Emails stay hidden until there's a match.
 - New matches come with an `is_new` flag for a badge. Either side can unmatch.
-- Profiles can have a picture, a resume (PDF, seekers only) and an optional voice note for "tell me about yourself".
+- Profiles can have a picture, a resume (PDF, seekers only) and an optional voice note for "tell me about yourself", recorded right in the browser.
+- Contact Us messages are stored in the database.
 
 Seeker swipes and recruiter swipes are kept in two separate tables (`swipes` and `candidate_swipes`), the match check looks at both after every like.
 
@@ -69,17 +77,51 @@ Swagger UI is at http://127.0.0.1:8000/docs
 
 `--reset` drops and recreates the tables, so run it again whenever you want a clean demo. Without `--reset` the seed script won't touch a database that already has users in it.
 
+**4. Start the frontend** (in a second terminal, needs Node 20+)
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The dev server forwards `/api` and `/static` to the backend on port 8000, so there's nothing else to configure.
+
+## Opening it on a phone
+
+The dev server listens on your local network, so a phone on the same Wi-Fi can open it.
+
+```powershell
+cd frontend
+npm run dev:https
+```
+
+Then open `https://<your-pc-ip>:5173` on the phone (`ipconfig` shows the IP). The certificate is self-signed, so Safari will warn once: tap Show Details, then visit the website.
+
+HTTPS is only needed for recording voice intros, since browsers only allow the microphone on secure pages. Everything else also works with plain `npm run dev` and `http://`. If the page doesn't load on the phone, allow Node.js through Windows Firewall for private networks.
+
 ## Demo accounts
 
 Password for all of them is `password123`.
 
 | Email | Role | Notes |
 |---|---|---|
-| rachel@techcorp.com | recruiter | TechCorp, 3 jobs |
-| marcus@finflow.io | recruiter | FinFlow, 3 jobs |
+| rachel@techcorp.com | recruiter | TechCorp, 6 jobs |
+| marcus@finflow.io | recruiter | FinFlow, 6 jobs |
 | aisha@demo.com | job_seeker | Backend dev, hasn't swiped yet, best one to demo with |
+| priya@demo.com, omar@demo.com, lena@demo.com, kabir@demo.com | job_seeker | Already waiting in the recruiters' review queues |
 | dev@demo.com | job_seeker | Frontend dev, has pending likes |
 | sara@demo.com | job_seeker | Data person, already matched with Rachel |
+
+## Demo flow
+
+Best with two screens, e.g. the phone as the job seeker and a laptop as the recruiter.
+
+1. Phone: log in as `aisha@demo.com`. Swipe right on **Backend Engineer** at TechCorp.
+2. Laptop: log in as `rachel@techcorp.com`. Aisha is in the Backend Engineer review queue. Swipe right.
+3. Both screens show **It's a match!** (Aisha's phone picks it up within about 10 seconds). Emails are now visible on the match page.
+
+The login screen has quick-fill buttons for the demo accounts in development.
 
 ## Trying the flow in Swagger
 
@@ -100,6 +142,7 @@ Click **Authorize** and log in with the email as the username.
 | Jobs | `GET /jobs` (seeker feed), `GET /jobs/mine`, `POST /jobs`, `GET/PUT/DELETE /jobs/{id}`, `GET /jobs/{id}/candidates` |
 | Swipes | `POST /swipes` (seeker), `POST /swipes/candidates` (recruiter) |
 | Matches | `GET /matches`, `GET /matches/new-count`, `GET /matches/{id}`, `POST /matches/{id}/unmatch` |
+| Contact | `POST /contact` |
 
 Upload limits: pictures jpg/png up to 5 MB, resumes PDF up to 5 MB, voice notes webm/ogg/m4a/mp3 up to 2 MB.
 
@@ -119,12 +162,20 @@ backend/
 │   └── routes/          # one router per resource
 ├── .env.example
 └── requirements.txt
-frontend/                # empty for now
+frontend/
+├── src/
+│   ├── App.tsx          # routes
+│   ├── index.css        # theme tokens: colors, font, shadows
+│   ├── lib/             # API client, types, formatting helpers
+│   ├── context/         # auth session, toasts, match celebration
+│   ├── components/      # layout (sidebar, bottom tabs), swipe deck, cards, voice recorder, UI pieces
+│   └── pages/           # Discover, Matches, Profile, recruiter pages, About/Terms/Contact
+└── vite.config.ts       # dev server + API proxy
 ```
 
 ## Not in yet
 
-- Frontend (React, swipe cards, match screen, in-browser voice recording)
-- Chat, notifications
+- Chat, push/email notifications (new matches are picked up by polling)
+- Undo for swipes
 - Alembic migrations, tables are created with `create_all` for now
 - Tests and deployment
