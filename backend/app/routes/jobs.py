@@ -180,10 +180,10 @@ async def replace_job_image(db: Session, id: int, current_user: User, file: Uplo
 
 
 @router.post("/{id}/logo", response_model=JobOut)
-async def upload_job_logo(id: int, file: UploadFile = File(..., description="Company logo, JPG or PNG, max 5 MB"), db: Session = Depends(get_db), current_user: User = Depends(require_role("recruiter"))):
+async def upload_job_logo(id: int, file: UploadFile = File(..., description="Company logo, JPG or PNG, max 4 MB"), db: Session = Depends(get_db), current_user: User = Depends(require_role("recruiter"))):
     return await replace_job_image(db, id, current_user, file, "logo_path", "logos")
 
 
 @router.post("/{id}/cover", response_model=JobOut)
-async def upload_job_cover(id: int, file: UploadFile = File(..., description="Banner for the job card, JPG or PNG, max 5 MB"), db: Session = Depends(get_db), current_user: User = Depends(require_role("recruiter"))):
+async def upload_job_cover(id: int, file: UploadFile = File(..., description="Banner for the job card, JPG or PNG, max 4 MB"), db: Session = Depends(get_db), current_user: User = Depends(require_role("recruiter"))):
     return await replace_job_image(db, id, current_user, file, "cover_image_path", "covers")

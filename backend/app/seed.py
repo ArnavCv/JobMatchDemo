@@ -7,7 +7,7 @@ files in backend/seed_assets/.
 
 Every demo account's password is: password123
 """
-import shutil
+import mimetypes
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -26,24 +26,28 @@ from app.seed_data import (
     COMPANIES, CONTACT_MESSAGES, JOBS, RECRUITER_SWIPES, RECRUITERS, SEEKER_SWIPES, SEEKERS, UNMATCHED,
 )
 from app.services import check_for_match
-from app.storage import STATIC_DIR
+from app.storage import store_bytes
 
 PASSWORD = "password123"
 ASSETS = Path(__file__).resolve().parent.parent / "seed_assets"
 
 
+_stored: dict[tuple[str, str, str], str] = {}
+
+
 def asset(kind: str, name: str | None, folder: str) -> str | None:
-    """Copy a file from seed_assets/<kind>/ into static/<folder>/ and return its stored path.
+    """Copy a file from seed_assets/<kind>/ into storage under <folder>/ and return its stored path.
     Seeded files get a fixed name, so re-seeding overwrites them instead of piling up copies."""
     if not name:
         return None
-    src = ASSETS / kind / name
-    if not src.exists():
-        return None
-    target = STATIC_DIR / folder
-    target.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(src, target / f"seed-{name}")
-    return f"{folder}/seed-{name}"
+    key = (kind, name, folder)
+    if key not in _stored:
+        src = ASSETS / kind / name
+        if not src.exists():
+            return None
+        content_type = "audio/mp4" if src.suffix == ".m4a" else mimetypes.guess_type(src.name)[0]
+        _stored[key] = store_bytes(src.read_bytes(), f"{folder}/seed-{name}", content_type, overwrite=True)
+    return _stored[key]
 
 
 def days_ago(days: float) -> datetime:

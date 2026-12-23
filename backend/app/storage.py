@@ -1,15 +1,23 @@
-"""Local disk storage for uploads (Architecture doc, Section 9).
+"""Storage for uploads (Architecture doc, Section 9).
 
-Files live under backend/static/ and are served by the StaticFiles mount at /static.
-The DB only ever stores the relative path, e.g. "profile_pics/3f2a....png".
+Locally, files live under backend/static/ and are served by the StaticFiles mount at /static.
+The DB stores the relative path, e.g. "profile_pics/3f2a....png".
+
+When BLOB_READ_WRITE_TOKEN is set (on Vercel, where the disk is read-only) files go to
+Vercel Blob instead and the DB stores the full public URL.
 """
+import os
 import uuid
 from pathlib import Path
 
+from dotenv import load_dotenv
 from fastapi import HTTPException, UploadFile, status
 
+load_dotenv()
+
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
-MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB (pictures, resumes)
+USE_BLOB = bool(os.getenv("BLOB_READ_WRITE_TOKEN"))
+MAX_UPLOAD_BYTES = 4 * 1024 * 1024  # 4 MB (pictures, resumes). Vercel caps request bodies at 4.5 MB
 MAX_VOICE_NOTE_BYTES = 2 * 1024 * 1024  # 2 MB: ~60s of voice in any of the formats below
 
 # content type -> (extension, signatures). A signature is (offset, bytes): the file must contain
@@ -36,8 +44,26 @@ AUDIO_TYPES = {
 }
 
 
+def _is_url(path: str) -> bool:
+    return path.startswith(("http://", "https://"))
+
+
 def public_url(relative_path: str | None) -> str | None:
-    return f"/static/{relative_path}" if relative_path else None
+    if not relative_path:
+        return None
+    return relative_path if _is_url(relative_path) else f"/static/{relative_path}"
+
+
+def store_bytes(data: bytes, pathname: str, content_type: str | None = None, overwrite: bool = False) -> str:
+    """Save bytes under folder/name and return what goes in the DB (relative path or blob URL)."""
+    if USE_BLOB:
+        from vercel.blob import sync as blob
+        result = blob.put_blob(pathname, data, access="public", content_type=content_type, allow_overwrite=overwrite)
+        return result.url
+    target = STATIC_DIR / pathname
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+    return pathname
 
 
 async def save_upload(file: UploadFile, folder: str, allowed: dict, max_bytes: int = MAX_UPLOAD_BYTES) -> str:
@@ -62,14 +88,18 @@ async def save_upload(file: UploadFile, folder: str, allowed: dict, max_bytes: i
             detail="File contents do not match its declared type"
         )
 
-    target_dir = STATIC_DIR / folder
-    target_dir.mkdir(parents=True, exist_ok=True)
-    filename = f"{uuid.uuid4().hex}{extension}"
-    (target_dir / filename).write_bytes(data)
-
-    return f"{folder}/{filename}"
+    return store_bytes(data, f"{folder}/{uuid.uuid4().hex}{extension}", content_type)
 
 
 def delete_file(relative_path: str | None) -> None:
-    if relative_path:
-        (STATIC_DIR / relative_path).unlink(missing_ok=True)
+    if not relative_path:
+        return
+    if _is_url(relative_path):
+        if USE_BLOB:
+            from vercel.blob import sync as blob
+            try:
+                blob.delete_blob(relative_path)
+            except Exception:
+                pass  # a leftover file is not worth failing the request over
+        return
+    (STATIC_DIR / relative_path).unlink(missing_ok=True)

@@ -12,7 +12,7 @@ from app.routes.matches import router as match_router
 from app.routes.profiles import router as profile_router
 from app.routes.swipes import router as swipe_router
 from app.routes.users import router as user_router
-from app.storage import STATIC_DIR
+from app.storage import STATIC_DIR, USE_BLOB
 
 Base.metadata.create_all(bind=engine)
 
@@ -39,8 +39,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-STATIC_DIR.mkdir(exist_ok=True)
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+# Local uploads are served from disk. On Vercel they live in Blob storage and come back as full URLs.
+if not USE_BLOB:
+    STATIC_DIR.mkdir(exist_ok=True)
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 app.include_router(auth_router, prefix="/auth", tags=["Auth"])
 app.include_router(user_router, prefix="/users", tags=["Users"])

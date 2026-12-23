@@ -65,7 +65,7 @@ def update_profile(updated_profile: ProfileUpdate, db: Session = Depends(get_db)
 
 
 @router.post("/me/picture", response_model=MyProfileOut)
-async def upload_profile_picture(file: UploadFile = File(..., description="JPG or PNG, max 5 MB"), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+async def upload_profile_picture(file: UploadFile = File(..., description="JPG or PNG, max 4 MB"), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
 
     profile = get_own_profile_or_404(db, current_user)
 
@@ -79,7 +79,7 @@ async def upload_profile_picture(file: UploadFile = File(..., description="JPG o
 
 
 @router.post("/me/cover", response_model=MyProfileOut)
-async def upload_cover_image(file: UploadFile = File(..., description="Banner behind your card, JPG or PNG, max 5 MB"), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+async def upload_cover_image(file: UploadFile = File(..., description="Banner behind your card, JPG or PNG, max 4 MB"), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
 
     profile = get_own_profile_or_404(db, current_user)
 
@@ -93,7 +93,7 @@ async def upload_cover_image(file: UploadFile = File(..., description="Banner be
 
 
 @router.post("/me/resume", response_model=MyProfileOut)
-async def upload_resume(file: UploadFile = File(..., description="PDF, max 5 MB"), db: Session = Depends(get_db), current_user: User = Depends(require_role("job_seeker"))):
+async def upload_resume(file: UploadFile = File(..., description="PDF, max 4 MB"), db: Session = Depends(get_db), current_user: User = Depends(require_role("job_seeker"))):
 
     profile = get_own_profile_or_404(db, current_user)
 
