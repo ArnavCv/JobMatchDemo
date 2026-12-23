@@ -1,0 +1,140 @@
+"""Load demo data so the API can be shown end-to-end in Swagger.
+
+    python -m app.seed           # seeds an empty database
+    python -m app.seed --reset   # DROPS all JobMatch tables in DATABASE_URL first, then seeds
+
+Every demo account's password is: password123
+"""
+import sys
+
+from app.auth.security import hash_password
+from app.database import Base, SessionLocal, engine
+from app.models.candidate_swipe import CandidateSwipe
+from app.models.job import Job
+from app.models.match import Match
+from app.models.profile import Profile
+from app.models.swipe import Swipe
+from app.models.user import User
+from app.services import check_for_match
+
+PASSWORD = "password123"
+
+RECRUITERS = [
+    ("Rachel Green", "rachel@techcorp.com", "Talent Partner @ TechCorp", "Bengaluru"),
+    ("Marcus Lee", "marcus@finflow.io", "Head of Engineering Hiring @ FinFlow", "Remote"),
+]
+
+SEEKERS = [
+    ("Aisha Khan", "aisha@demo.com", "Backend Engineer | Python & APIs", "Bengaluru",
+     "python, fastapi, postgresql, docker, git",
+     "3 years building REST APIs at a logistics startup. Owned the order-tracking service end to end."),
+    ("Dev Patel", "dev@demo.com", "Frontend Developer who loves design systems", "Pune",
+     "react, typescript, css, figma, testing",
+     "2 years at an agency shipping React apps for 10+ clients. Built a shared component library."),
+    ("Sara Lopez", "sara@demo.com", "Data person: SQL, Python, ML", "Remote",
+     "python, sql, pandas, machine learning, tableau",
+     "MSc Data Science. 1 year as a data analyst building churn models and dashboards."),
+]
+
+# (recruiter email, title, company, location, skills, description)
+JOBS = [
+    ("rachel@techcorp.com", "Backend Engineer", "TechCorp", "Bengaluru (Hybrid)",
+     "python, fastapi, postgresql, docker, aws",
+     "Build and scale the APIs behind TechCorp's marketplace. You'll own services end to end."),
+    ("rachel@techcorp.com", "Frontend Developer", "TechCorp", "Bengaluru (Hybrid)",
+     "react, typescript, css, testing",
+     "Craft fast, accessible UIs for millions of users alongside our design team."),
+    ("rachel@techcorp.com", "Data Analyst", "TechCorp", "Remote",
+     "sql, python, pandas, tableau",
+     "Turn marketplace data into decisions. Dashboards, experiments and ad-hoc deep dives."),
+    ("marcus@finflow.io", "Machine Learning Engineer", "FinFlow", "Remote",
+     "python, machine learning, pytorch, sql",
+     "Ship fraud-detection models to production for a fast-growing payments company."),
+    ("marcus@finflow.io", "Full Stack Developer", "FinFlow", "Mumbai",
+     "react, typescript, python, postgresql",
+     "Own features from database to UI on our merchant dashboard."),
+    ("marcus@finflow.io", "DevOps Engineer", "FinFlow", "Remote",
+     "docker, kubernetes, aws, terraform",
+     "Keep our payments infrastructure fast, secure and boring (in the good way)."),
+]
+
+# Seeker swipes on jobs: (seeker email, job title, liked?)
+SEEKER_SWIPES = [
+    ("dev@demo.com", "Frontend Developer", True),      # pending in Rachel's queue
+    ("dev@demo.com", "Full Stack Developer", True),    # pending in Marcus's queue
+    ("dev@demo.com", "DevOps Engineer", False),
+    ("sara@demo.com", "Data Analyst", True),           # Rachel likes back -> match
+    ("sara@demo.com", "Machine Learning Engineer", True),  # pending in Marcus's queue
+    ("sara@demo.com", "Frontend Developer", False),
+]
+
+# Recruiter swipes on candidates: (candidate email, job title, liked?)
+RECRUITER_SWIPES = [
+    ("sara@demo.com", "Data Analyst", True),
+]
+
+
+def main() -> None:
+    reset = "--reset" in sys.argv
+    print(f"Database: {engine.url.render_as_string(hide_password=True)}")
+
+    if reset:
+        print("Dropping and recreating all tables...")
+        Base.metadata.drop_all(bind=engine)
+
+    Base.metadata.create_all(bind=engine)
+
+    db = SessionLocal()
+    try:
+        if db.query(User).count() > 0:
+            print("Database already has users. Re-run with --reset to wipe it and load fresh demo data.")
+            return
+
+        users: dict[str, User] = {}
+        for name, email, headline, location in RECRUITERS:
+            u = User(name=name, email=email, password_hash=hash_password(PASSWORD), role="recruiter")
+            db.add(u)
+            db.flush()
+            db.add(Profile(user_id=u.id, headline=headline, location=location))
+            users[email] = u
+
+        for name, email, headline, location, skills, experience in SEEKERS:
+            u = User(name=name, email=email, password_hash=hash_password(PASSWORD), role="job_seeker")
+            db.add(u)
+            db.flush()
+            db.add(Profile(user_id=u.id, headline=headline, location=location, skills=skills, experience=experience))
+            users[email] = u
+
+        jobs: dict[str, Job] = {}
+        for recruiter_email, title, company, location, skills, description in JOBS:
+            j = Job(recruiter_id=users[recruiter_email].id, title=title, company=company,
+                    location=location, skills=skills, description=description)
+            db.add(j)
+            db.flush()
+            jobs[title] = j
+
+        for email, title, liked in SEEKER_SWIPES:
+            db.add(Swipe(user_id=users[email].id, job_id=jobs[title].id, action=liked))
+        db.flush()
+
+        for email, title, liked in RECRUITER_SWIPES:
+            db.add(CandidateSwipe(job_id=jobs[title].id, candidate_id=users[email].id, action=liked))
+            db.flush()
+            check_for_match(db, candidate_id=users[email].id, job_id=jobs[title].id)
+
+        db.commit()
+
+        print(f"\nSeeded {len(users)} users, {len(jobs)} jobs, {db.query(Swipe).count()} swipes, "
+              f"{db.query(Match).count()} match(es). Password for every account: {PASSWORD}\n")
+        print(f"  {'id':>3}  {'role':<11} email")
+        for u in users.values():
+            print(f"  {u.id:>3}  {u.role:<11} {u.email}")
+        print("\n  Jobs:")
+        for j in jobs.values():
+            print(f"  {j.id:>3}  {j.title} @ {j.company}")
+    finally:
+        db.close()
+
+
+if __name__ == "__main__":
+    main()
