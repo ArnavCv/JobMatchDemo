@@ -45,6 +45,7 @@ def list_my_matches(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     include_unmatched: bool = Query(False),
+    mark_seen: bool = Query(True, description="Set false to peek (e.g. for a match popup) without clearing 'is_new'"),
 ):
     """Your matches, newest first. Opening this list clears the 'is_new' badge (it's returned as true once)."""
 
@@ -60,6 +61,9 @@ def list_my_matches(
 
     matches = query.order_by(Match.created_at.desc()).all()
     result = [to_match_out(db, m, current_user) for m in matches]
+
+    if not mark_seen:
+        return result
 
     # Mark as seen for this side
     for m in matches:
