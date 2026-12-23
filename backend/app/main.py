@@ -3,8 +3,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.database import engine, Base
-from app.models import candidate_swipe, job, match, profile, swipe, user  # noqa: F401  (registers tables)
+from app.models import candidate_swipe, contact, job, match, profile, swipe, user  # noqa: F401  (registers tables)
 from app.routes.auth import router as auth_router
+from app.routes.contact import router as contact_router
 from app.routes.jobs import router as job_router
 from app.routes.matches import router as match_router
 from app.routes.profiles import router as profile_router
@@ -46,6 +47,7 @@ app.include_router(profile_router, prefix="/profiles", tags=["Profiles"])
 app.include_router(job_router, prefix="/jobs", tags=["Jobs"])
 app.include_router(swipe_router, prefix="/swipes", tags=["Swipes"])
 app.include_router(match_router, prefix="/matches", tags=["Matches"])
+app.include_router(contact_router, prefix="/contact", tags=["Contact"])
 
 @app.get("/")
 def root():

@@ -10,6 +10,7 @@ import sys
 from app.auth.security import hash_password
 from app.database import Base, SessionLocal, engine
 from app.models.candidate_swipe import CandidateSwipe
+from app.models.contact import ContactMessage  # noqa: F401  (so --reset drops it too)
 from app.models.job import Job
 from app.models.match import Match
 from app.models.profile import Profile
@@ -34,6 +35,18 @@ SEEKERS = [
     ("Sara Lopez", "sara@demo.com", "Data person: SQL, Python, ML", "Remote",
      "python, sql, pandas, machine learning, tableau",
      "MSc Data Science. 1 year as a data analyst building churn models and dashboards."),
+    ("Priya Sharma", "priya@demo.com", "Full stack developer, Django and React", "Bengaluru",
+     "python, django, react, postgresql, docker",
+     "4 years at a SaaS company. Led the migration of a monolith to services and mentored two juniors."),
+    ("Omar Haddad", "omar@demo.com", "Cloud and DevOps engineer", "Hyderabad",
+     "kubernetes, aws, terraform, docker, linux, python",
+     "5 years running production infrastructure. Cut cloud spend by 30% at my last role."),
+    ("Lena Fischer", "lena@demo.com", "Product designer, research first", "Remote",
+     "figma, ux research, prototyping, css, react",
+     "3 years designing B2B products. Comfortable going from interviews to high-fidelity prototypes."),
+    ("Kabir Mehta", "kabir@demo.com", "Backend engineer, Java and Python", "Mumbai",
+     "java, spring, python, sql, aws, kafka",
+     "6 years in fintech. Built a payment reconciliation service handling 2M transactions a day."),
 ]
 
 # (recruiter email, title, company, location, skills, description)
@@ -56,6 +69,24 @@ JOBS = [
     ("marcus@finflow.io", "DevOps Engineer", "FinFlow", "Remote",
      "docker, kubernetes, aws, terraform",
      "Keep our payments infrastructure fast, secure and boring (in the good way)."),
+    ("rachel@techcorp.com", "Mobile Developer", "TechCorp", "Bengaluru (Hybrid)",
+     "react native, typescript, ios, android",
+     "Build the TechCorp app used by sellers every day. Offline-first, fast and reliable."),
+    ("rachel@techcorp.com", "Site Reliability Engineer", "TechCorp", "Remote",
+     "kubernetes, aws, terraform, linux, python",
+     "Own uptime and on-call tooling for a platform serving millions of requests a minute."),
+    ("rachel@techcorp.com", "QA Automation Engineer", "TechCorp", "Pune",
+     "python, selenium, testing, ci/cd",
+     "Build the test suites that let us ship daily with confidence."),
+    ("marcus@finflow.io", "Product Designer", "FinFlow", "Remote",
+     "figma, ux research, prototyping",
+     "Design the flows that move money for thousands of small businesses."),
+    ("marcus@finflow.io", "Backend Engineer, Payments", "FinFlow", "Mumbai",
+     "python, fastapi, postgresql, kafka",
+     "Build the core ledger and payment APIs. Correctness matters more than cleverness here."),
+    ("marcus@finflow.io", "Data Engineer", "FinFlow", "Remote",
+     "python, sql, airflow, spark",
+     "Own the pipelines that feed our risk models and finance reporting."),
 ]
 
 # Seeker swipes on jobs: (seeker email, job title, liked?)
@@ -66,11 +97,23 @@ SEEKER_SWIPES = [
     ("sara@demo.com", "Data Analyst", True),           # Rachel likes back -> match
     ("sara@demo.com", "Machine Learning Engineer", True),  # pending in Marcus's queue
     ("sara@demo.com", "Frontend Developer", False),
+    # A few candidates already waiting in Rachel's Backend Engineer queue
+    ("priya@demo.com", "Backend Engineer", True),
+    ("priya@demo.com", "Full Stack Developer", True),
+    ("omar@demo.com", "Backend Engineer", True),
+    ("omar@demo.com", "DevOps Engineer", True),
+    ("omar@demo.com", "Site Reliability Engineer", True),
+    ("lena@demo.com", "Frontend Developer", True),
+    ("lena@demo.com", "Product Designer", True),
+    ("kabir@demo.com", "Backend Engineer", True),
+    ("kabir@demo.com", "Backend Engineer, Payments", True),
+    ("kabir@demo.com", "Data Engineer", False),
 ]
 
 # Recruiter swipes on candidates: (candidate email, job title, liked?)
 RECRUITER_SWIPES = [
     ("sara@demo.com", "Data Analyst", True),
+    ("omar@demo.com", "DevOps Engineer", True),
 ]
 
 
