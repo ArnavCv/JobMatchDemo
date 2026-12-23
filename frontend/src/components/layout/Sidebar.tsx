@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
-import { NavLink } from 'react-router'
+import { Link, NavLink } from 'react-router'
 
 import { useAuth } from '../../context/AuthContext'
 import { roleLabel } from '../../lib/format'
@@ -69,14 +69,21 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
         {infoNav.map((item) => <SideLink key={item.to} item={item} collapsed={collapsed} />)}
 
         <div className={clsx('mt-4 flex items-center gap-3 border-t border-line pt-4', collapsed && 'flex-col')}>
-          <Avatar name={user.name} src={profile?.profile_picture_url} className="size-10 text-sm" />
-          {!collapsed && (
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold">{user.name}</p>
-              <p className="text-xs text-muted">{roleLabel(user.role)}</p>
-            </div>
-          )}
-          <button onClick={logout} className="grid size-9 place-items-center rounded-xl text-muted hover:bg-soft hover:text-brand-600" title="Log out" aria-label="Log out">
+          {/* Picture and name open your profile (the admin account has none, so it goes to the dashboard) */}
+          <Link
+            to={user.role === 'admin' ? '/admin' : '/profile'}
+            title={collapsed ? 'Your profile' : undefined}
+            className={clsx('group flex min-w-0 items-center gap-3 rounded-2xl', collapsed ? 'justify-center' : 'flex-1 -m-1.5 p-1.5 hover:bg-soft')}
+          >
+            <Avatar name={user.name} src={profile?.profile_picture_url} className="size-10 shrink-0 text-sm ring-brand-200 transition group-hover:ring-2" />
+            {!collapsed && (
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold group-hover:text-brand-600">{user.name}</p>
+                <p className="truncate text-xs text-muted"><span className="group-hover:hidden">{roleLabel(user.role)}</span><span className="hidden text-brand-600 group-hover:inline">{user.role === 'admin' ? 'Open dashboard' : 'View profile'}</span></p>
+              </div>
+            )}
+          </Link>
+          <button onClick={logout} className="grid size-9 place-items-center rounded-xl text-muted hover:bg-soft hover:text-nope" title="Log out" aria-label="Log out">
             <LogOut className="size-[18px]" />
           </button>
         </div>

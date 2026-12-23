@@ -78,7 +78,7 @@ export default function MyJobs() {
           {jobs.map((job) => (
             <article key={job.id} className="flex min-w-0 flex-col rounded-[24px] bg-surface p-5 shadow-card ring-1 ring-line/60">
               <div className="flex items-start gap-3">
-                <CompanyTile company={job.company} className="size-12 text-lg ring-1 ring-line" />
+                <CompanyTile company={job.company} src={job.logo_url} className="size-12 text-lg ring-1 ring-line" />
                 <div className="min-w-0 flex-1">
                   <h2 className="truncate font-bold">{job.title}</h2>
                   <p className="truncate text-xs text-muted">
@@ -112,7 +112,7 @@ export default function MyJobs() {
       <JobFormSheet
         open={formOpen}
         job={editing}
-        defaultCompany={jobs[0]?.company ?? ''}
+        template={jobs[0]}
         onClose={closeForm}
         onSaved={() => { closeForm(); load() }}
       />
