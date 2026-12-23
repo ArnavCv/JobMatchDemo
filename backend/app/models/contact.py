@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import TIMESTAMP, ForeignKey, String, Text, text
+from sqlalchemy import TIMESTAMP, Boolean, ForeignKey, String, Text, text
 from sqlalchemy.orm import Mapped, mapped_column
 from app.database import Base
 
@@ -17,6 +17,9 @@ class ContactMessage(Base):
 
     # Set when the sender was logged in
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+    # Ticked off from the admin dashboard once handled
+    resolved: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=text("false"))
 
     created_at: Mapped[datetime | None] = mapped_column(
         TIMESTAMP(timezone=True),

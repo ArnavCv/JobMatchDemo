@@ -4,6 +4,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.database import engine, Base
 from app.models import candidate_swipe, contact, job, match, profile, swipe, user  # noqa: F401  (registers tables)
+from app.routes.admin import router as admin_router
 from app.routes.auth import router as auth_router
 from app.routes.contact import router as contact_router
 from app.routes.jobs import router as job_router
@@ -48,6 +49,7 @@ app.include_router(job_router, prefix="/jobs", tags=["Jobs"])
 app.include_router(swipe_router, prefix="/swipes", tags=["Swipes"])
 app.include_router(match_router, prefix="/matches", tags=["Matches"])
 app.include_router(contact_router, prefix="/contact", tags=["Contact"])
+app.include_router(admin_router, prefix="/admin", tags=["Admin"])
 
 @app.get("/")
 def root():

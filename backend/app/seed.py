@@ -6,11 +6,13 @@
 Every demo account's password is: password123
 """
 import sys
+from datetime import datetime, timedelta, timezone
 
 from app.auth.security import hash_password
 from app.database import Base, SessionLocal, engine
+from app.create_admin import ensure_admin
 from app.models.candidate_swipe import CandidateSwipe
-from app.models.contact import ContactMessage  # noqa: F401  (so --reset drops it too)
+from app.models.contact import ContactMessage
 from app.models.job import Job
 from app.models.match import Match
 from app.models.profile import Profile
@@ -116,6 +118,17 @@ RECRUITER_SWIPES = [
     ("omar@demo.com", "DevOps Engineer", True),
 ]
 
+# Messages from the Contact Us page: (name, email, topic, message, resolved?)
+CONTACT_MESSAGES = [
+    ("Neha Gupta", "neha.gupta@example.com", "recruiting", "We're a 40 person startup in Pune. Can we post more than five roles at once, and is there a team plan?", False),
+    ("Rohan Das", "rohan.das@example.com", "support", "My voice intro uploads from my laptop but not from my phone. It just keeps loading.", False),
+    ("Dev Patel", "dev@demo.com", "privacy", "If I unmatch with a recruiter, do they still keep my email address?", True),
+]
+
+
+def days_ago(days: float) -> datetime:
+    return datetime.now(timezone.utc) - timedelta(days=days)
+
 
 def main() -> None:
     reset = "--reset" in sys.argv
@@ -168,7 +181,30 @@ def main() -> None:
                 # Pre-existing history: don't pop up as a brand new match on first login
                 match.seeker_seen = match.recruiter_seen = True
 
+        for name, email, topic, message, resolved in CONTACT_MESSAGES:
+            db.add(ContactMessage(name=name, email=email, topic=topic, message=message, resolved=resolved,
+                                  user_id=users[email].id if email in users else None))
+        db.flush()
+
+        # Spread the history over the last few weeks so the admin dashboard has a real timeline
+        for i, u in enumerate(users.values()):
+            u.created_at = days_ago(24 - i * 2.5)
+        for i, j in enumerate(jobs.values()):
+            j.created_at = days_ago(20 - i * 1.3)
+        for i, sw in enumerate(db.query(Swipe).order_by(Swipe.id)):
+            sw.created_at = days_ago(9 - i * 0.5)
+        for i, cs in enumerate(db.query(CandidateSwipe).order_by(CandidateSwipe.id)):
+            cs.created_at = days_ago(2 - i)
+        for i, m in enumerate(db.query(Match).order_by(Match.id)):
+            m.created_at = days_ago(2 - i)
+        for i, c in enumerate(db.query(ContactMessage).order_by(ContactMessage.id)):
+            c.created_at = days_ago(0.3 + (2 - i) * 1.7)
+
         db.commit()
+
+        admin = ensure_admin(db)
+        if admin:
+            print(f"Admin dashboard login: {admin.email} (password from ADMIN_PASSWORD in .env)")
 
         print(f"\nSeeded {len(users)} users, {len(jobs)} jobs, {db.query(Swipe).count()} swipes, "
               f"{db.query(Match).count()} match(es). Password for every account: {PASSWORD}\n")
