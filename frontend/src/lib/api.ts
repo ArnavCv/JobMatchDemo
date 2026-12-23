@@ -93,6 +93,7 @@ export const api = {
   createProfile: (data: ProfileInput) => request<MyProfile>('POST', '/profiles/', { json: data }),
   updateProfile: (data: ProfileInput) => request<MyProfile>('PUT', '/profiles/me', { json: data }),
   uploadPicture: (file: File) => request<MyProfile>('POST', '/profiles/me/picture', { form: fileForm(file) }),
+  uploadCover: (file: File) => request<MyProfile>('POST', '/profiles/me/cover', { form: fileForm(file) }),
   uploadResume: (file: File) => request<MyProfile>('POST', '/profiles/me/resume', { form: fileForm(file) }),
   uploadVoiceNote: (file: Blob, filename: string) =>
     request<MyProfile>('POST', '/profiles/me/voice-note', { form: fileForm(file, filename) }),
@@ -105,6 +106,8 @@ export const api = {
   createJob: (data: JobInput) => request<Job>('POST', '/jobs/', { json: data }),
   updateJob: (id: number, data: JobInput) => request<Job>('PUT', `/jobs/${id}`, { json: data }),
   deleteJob: (id: number) => request<void>('DELETE', `/jobs/${id}`),
+  uploadJobLogo: (id: number, file: File) => request<Job>('POST', `/jobs/${id}/logo`, { form: fileForm(file) }),
+  uploadJobCover: (id: number, file: File) => request<Job>('POST', `/jobs/${id}/cover`, { form: fileForm(file) }),
   candidates: (jobId: number, show: 'pending' | 'all' = 'pending') =>
     get<CandidateCard[]>(`/jobs/${jobId}/candidates?show=${show}`),
 

@@ -18,7 +18,7 @@ const TOPICS = [
 ]
 
 const FAQ = [
-  { q: "Why can't I see a recruiter's email?", a: 'Contact details are only shared after a mutual match. Like the job, and if the recruiter likes you back, both emails appear in your matches.' },
+  { q: "Why can't I see who the recruiter is?", a: "You apply to the company, not to a person. Recruiters' personal details stay private. When the company likes you back, it's a match and their hiring team gets your email to reach out." },
   { q: 'How is the fit score worked out?', a: "It's the share of the job's required skills that appear in your profile. Keep your skills up to date to see better-ranked roles." },
   { q: 'Can I undo a swipe?', a: 'Not at the moment. Every swipe is final, so take a look at the details (the i button) if you are unsure.' },
   { q: 'How do I remove my voice intro or resume?', a: 'Go to Profile. You can re-record, replace or remove your voice intro, and upload a new resume at any time.' },

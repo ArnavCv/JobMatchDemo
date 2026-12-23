@@ -24,7 +24,7 @@ const SECTIONS: Section[] = [
     title: 'Privacy Policy',
     body: [
       { heading: 'What we collect', text: 'Account details (name, email, password stored as a secure hash), your profile, any files you upload, and your activity on the platform: which jobs or candidates you swiped on and your matches.' },
-      { heading: 'Who sees what', text: 'Job seekers are only shown to recruiters whose job they liked. Recruiters see your name, profile, resume and voice intro at that point, but never your email. Email addresses are revealed to both sides only after a mutual match.' },
+      { heading: 'Who sees what', text: 'Job seekers are only shown to recruiters whose job they liked. Recruiters see your name, profile, resume and voice intro at that point, but never your email. After a mutual match the recruiter can see your email to reach out. Job seekers see the company and the job, never the personal details of the recruiter behind it.' },
       { heading: 'How it is used', text: 'To run matching, rank jobs and candidates by skill fit, and show you relevant matches. We do not sell your data or use it for advertising.' },
       { heading: 'Your choices', text: 'You can edit your profile, replace or remove your voice intro and resume, and unmatch at any time. To delete your account and data, contact us.' },
       { heading: 'Storage', text: 'Your session is kept in your browser so you stay logged in. Uploaded files are stored on our servers and only linked from profiles that are allowed to see them.' },

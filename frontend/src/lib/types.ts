@@ -25,10 +25,20 @@ export interface Profile {
   profile_picture_path: string | null
   resume_path: string | null
   voice_note_path: string | null
+  years_experience: number | null
+  work_history: string | null
+  education: string | null
+  certifications: string | null
+  languages: string | null
+  work_mode: string | null
+  availability: string | null
+  linkedin_url: string | null
+  portfolio_url: string | null
   created_at: string | null
   profile_picture_url: string | null
   resume_url: string | null
   voice_note_url: string | null
+  cover_image_url: string | null
 }
 
 export interface MyProfile extends Profile {
@@ -41,18 +51,44 @@ export interface ProfileInput {
   location?: string | null
   skills?: string | null
   experience?: string | null
+  years_experience?: number | null
+  work_history?: string | null
+  education?: string | null
+  certifications?: string | null
+  languages?: string | null
+  work_mode?: string | null
+  availability?: string | null
+  linkedin_url?: string | null
+  portfolio_url?: string | null
 }
 
+/** recruiter_id and recruiter are null for job seekers: they only ever see the company. */
 export interface Job {
   id: number
-  recruiter_id: number
+  recruiter_id: number | null
   title: string
   description: string
   company: string | null
   location: string | null
   skills: string | null
+  employment_type: string | null
+  work_mode: string | null
+  seniority: string | null
+  experience_min: number | null
+  experience_max: number | null
+  salary_min: number | null
+  salary_max: number | null
+  openings: number | null
+  responsibilities: string | null
+  benefits: string | null
+  company_about: string | null
+  company_size: string | null
+  industry: string | null
+  company_website: string | null
+  logo_url: string | null
+  cover_image_url: string | null
   created_at: string | null
-  recruiter: UserPublic
+  recruiter: UserPublic | null
 }
 
 export interface JobInput {
@@ -61,6 +97,20 @@ export interface JobInput {
   company?: string | null
   location?: string | null
   skills?: string | null
+  employment_type?: string | null
+  work_mode?: string | null
+  seniority?: string | null
+  experience_min?: number | null
+  experience_max?: number | null
+  salary_min?: number | null
+  salary_max?: number | null
+  openings?: number | null
+  responsibilities?: string | null
+  benefits?: string | null
+  company_about?: string | null
+  company_size?: string | null
+  industry?: string | null
+  company_website?: string | null
 }
 
 export interface JobCard extends Job {
@@ -98,7 +148,8 @@ export interface Match {
   job: Job
   candidate: User
   candidate_profile: Profile | null
-  recruiter: User
+  /** null for job seekers */
+  recruiter: User | null
   match_score: number
 }
 
@@ -156,6 +207,7 @@ export interface AdminJob {
   title: string
   company: string | null
   location: string | null
+  logo_url: string | null
   created_at: string | null
   recruiter_name: string
   recruiter_email: string

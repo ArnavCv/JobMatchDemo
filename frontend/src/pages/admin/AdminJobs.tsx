@@ -66,7 +66,7 @@ export default function AdminJobs() {
           {shown.map((j) => (
             <article key={j.id} className="flex min-w-0 flex-col rounded-[20px] bg-surface p-4 shadow-card ring-1 ring-line/60">
               <div className="flex items-start gap-3">
-                <CompanyTile company={j.company} className="size-11 text-base ring-1 ring-line" />
+                <CompanyTile company={j.company} src={j.logo_url} className="size-11 text-base ring-1 ring-line" />
                 <div className="min-w-0 flex-1">
                   <h2 className="truncate font-bold">{j.title}</h2>
                   <p className="truncate text-xs text-muted">{[j.company, j.location].filter(Boolean).join(' · ')}</p>

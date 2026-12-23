@@ -34,19 +34,19 @@ export default function Matches() {
   const fresh = matches.filter((m) => m.is_new)
 
   const face = (m: Match, size: string) => isSeeker
-    ? <CompanyTile company={m.job.company} className={`${size} ring-1 ring-line`} />
+    ? <CompanyTile company={m.job.company} src={m.job.logo_url} className={`${size} ring-1 ring-line`} />
     : <Avatar name={m.candidate.name} src={m.candidate_profile?.profile_picture_url} className={size} />
 
   const title = (m: Match) => isSeeker ? m.job.title : m.candidate.name
   const subtitle = (m: Match) => isSeeker
-    ? `${m.job.company ?? 'Company'} · ${m.recruiter.name}`
+    ? [m.job.company ?? 'Company', m.job.location].filter(Boolean).join(' · ')
     : `${m.job.title}${m.candidate_profile?.headline ? ` · ${m.candidate_profile.headline}` : ''}`
 
   return (
     <div className="mx-auto max-w-3xl px-4 pt-2 pb-10 md:px-8 md:py-8">
       <h1 className="text-2xl font-bold">Matches</h1>
       <p className="text-sm text-muted">
-        {matches.length ? `${matches.length} mutual ${matches.length === 1 ? 'match' : 'matches'}. Contact details are unlocked.` : 'Mutual likes show up here.'}
+        {matches.length ? `${matches.length} mutual ${matches.length === 1 ? 'match' : 'matches'}. ${isSeeker ? 'These companies can now reach you.' : 'Contact details are unlocked.'}` : 'Mutual likes show up here.'}
       </p>
 
       {matches.length === 0 ? (
@@ -56,7 +56,7 @@ export default function Matches() {
           action={<Link to="/discover" className="inline-flex h-11 items-center rounded-full bg-brand-gradient px-6 text-sm font-semibold text-white shadow-brand">{isSeeker ? 'Discover jobs' : 'Review candidates'}</Link>}
         >
           {isSeeker
-            ? 'Like jobs you would take. When a recruiter likes you back, you will match here.'
+            ? 'Like jobs you would take. When the company likes you back, you will match here.'
             : 'Swipe right on candidates who liked your jobs to match with them.'}
         </EmptyState>
       ) : (

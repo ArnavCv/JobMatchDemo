@@ -56,10 +56,10 @@ export function MatchCelebrationProvider({ children }: { children: ReactNode }) 
       <MatchCelebration
         open={!!m}
         me={{ name: user?.name ?? '', src: profile?.profile_picture_url }}
-        them={isSeeker ? { name: m?.job.company ?? m?.job.title ?? '' } : { name: m?.candidate.name ?? '', src: m?.candidate_profile?.profile_picture_url }}
+        them={isSeeker ? { name: m?.job.company ?? m?.job.title ?? '', src: m?.job.logo_url } : { name: m?.candidate.name ?? '', src: m?.candidate_profile?.profile_picture_url }}
         themSquare={isSeeker}
         subtitle={!m ? '' : isSeeker
-          ? `${m.job.company ?? m.recruiter.name} liked you back for ${m.job.title}. You can now reach out to ${m.recruiter.name}.`
+          ? `${m.job.company ?? 'The company'} is interested in you for ${m.job.title}. They now have your contact details.`
           : `${m.candidate.name} wants the ${m.job.title} role too. Their contact details are now in your matches.`}
         onView={() => { const id = m?.id; setCurrent(null); navigate(`/matches/${id}`) }}
         onClose={() => setCurrent(null)}

@@ -10,7 +10,7 @@ const STEPS = {
   seeker: [
     { icon: UserRoundPen, title: 'Build your profile', text: 'Add a headline, your skills and experience. A resume and a short voice intro are optional but help you stand out.' },
     { icon: Layers, title: 'Swipe on roles', text: 'Jobs are ranked by how well your skills fit. Swipe right on the ones you would actually take, left on the rest.' },
-    { icon: Handshake, title: 'Match and talk', text: "When a recruiter likes you back, it's a match. You both get each other's contact details and take it from there." },
+    { icon: Handshake, title: 'Match and talk', text: "When the company likes you back, it's a match. They get your contact details and reach out to set up a conversation." },
   ],
   recruiter: [
     { icon: BriefcaseBusiness, title: 'Post your roles', text: 'Describe the job and the skills it needs. It goes straight into the feeds of the people it fits best.' },
@@ -21,7 +21,7 @@ const STEPS = {
 
 const VALUES = [
   { icon: ArrowLeftRight, title: 'Interest goes both ways', text: 'Nobody gets contacted unless they said yes first. Every conversation starts with mutual interest.' },
-  { icon: Lock, title: 'Private by default', text: 'Your email stays hidden until you match. Recruiters only see you after you show interest in their role.' },
+  { icon: Lock, title: 'Private by default', text: 'Your email stays hidden until you match, and recruiters only see you after you show interest. Job seekers deal with the company, and the personal details of recruiters are never shown.' },
   { icon: Target, title: 'Skills over keywords', text: 'Ranking is based on the skills a role needs and the skills you have, shown openly as a fit score.' },
   { icon: Sparkles, title: 'Respect for time', text: 'A swipe takes a second. Short profiles and clear signals beat long forms and unanswered applications.' },
 ]

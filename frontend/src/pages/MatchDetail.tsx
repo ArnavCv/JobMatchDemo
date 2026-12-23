@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Copy, Mail, SearchX } from 'lucide-react'
+import { ArrowLeft, Check, Copy, ExternalLink, Mail, MailCheck, SearchX } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 
@@ -13,7 +13,7 @@ import { PageLoader } from '../components/ui/Spinner'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { api } from '../lib/api'
-import { firstName, splitSkills } from '../lib/format'
+import { firstName, hostOf, splitSkills } from '../lib/format'
 import type { Match } from '../lib/types'
 
 export default function MatchDetail() {
@@ -37,7 +37,10 @@ export default function MatchDetail() {
   if (!match || !user) return <PageLoader />
 
   const isSeeker = user.role === 'job_seeker'
-  const other = isSeeker ? match.recruiter : match.candidate
+  // Seekers deal with the company; the recruiter's own details are never sent to them
+  const candidate = match.candidate
+  const company = match.job.company ?? 'the company'
+  const otherName = isSeeker ? company : firstName(candidate.name)
   const subject = encodeURIComponent(`JobMatch: ${match.job.title}`)
   const matchedOn = match.created_at ? new Date(match.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' }) : ''
 
@@ -47,11 +50,11 @@ export default function MatchDetail() {
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(other.email)
+      await navigator.clipboard.writeText(candidate.email)
       setCopied(true)
       setTimeout(() => setCopied(false), 1800)
     } catch {
-      toast(other.email)
+      toast(candidate.email)
     }
   }
 
@@ -82,49 +85,58 @@ export default function MatchDetail() {
                 <Avatar name={user.name} src={profile?.profile_picture_url} className="size-16 text-lg ring-4 ring-white/80" />
                 <div className="-ml-2">
                   {isSeeker
-                    ? <CompanyTile company={match.job.company} className="size-16 text-xl ring-4 ring-white/80" />
+                    ? <CompanyTile company={match.job.company} src={match.job.logo_url} className="size-16 text-xl ring-4 ring-white/80" />
                     : <Avatar name={match.candidate.name} src={match.candidate_profile?.profile_picture_url} className="size-16 text-lg ring-4 ring-white/80" />}
                 </div>
               </div>
-              <p className="mt-3 text-lg font-bold">You matched with {firstName(other.name)}</p>
+              <p className="mt-3 text-lg font-bold">You matched with {otherName}</p>
               <p className="text-sm text-white/85">for {match.job.title} · {matchedOn}</p>
               {match.status === 'unmatched' && <p className="mt-2 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">This match was ended</p>}
             </div>
 
-            <div className="p-5">
-              <p className="text-xs font-bold tracking-wider text-subtle uppercase">Contact</p>
-              <div className="mt-3 flex items-center gap-3">
-                <Avatar name={other.name} src={isSeeker ? null : match.candidate_profile?.profile_picture_url} className="size-11 text-sm" />
-                <div className="min-w-0 flex-1">
-                  <p className="font-bold">{other.name}</p>
-                  <p className="truncate text-sm text-muted">{other.email}</p>
+            {isSeeker ? (
+              <div className="p-5">
+                <p className="text-xs font-bold tracking-wider text-subtle uppercase">Next steps</p>
+                <div className="mt-3 flex items-start gap-3">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-like-soft text-like"><MailCheck className="size-5" /></span>
+                  <p className="text-sm leading-relaxed text-muted">
+                    {company} can now see your contact details. Their hiring team will reach out at{' '}
+                    <span className="font-semibold text-ink">{user.email}</span>.
+                  </p>
                 </div>
-                <button onClick={copy} className="grid size-10 place-items-center rounded-full text-muted hover:bg-soft hover:text-ink" aria-label="Copy email">
-                  {copied ? <Check className="size-5 text-like" /> : <Copy className="size-5" />}
-                </button>
+                {match.job.company_website && (
+                  <a href={match.job.company_website} target="_blank" rel="noreferrer" className="mt-4 flex h-12 items-center justify-center gap-2 rounded-full bg-soft font-semibold text-ink hover:bg-line">
+                    Visit {hostOf(match.job.company_website)} <ExternalLink className="size-4" />
+                  </a>
+                )}
+                <p className="mt-3 text-center text-xs text-muted">Meanwhile, read up on the company and the role.</p>
               </div>
-              <a href={`mailto:${other.email}?subject=${subject}`} className="mt-4 flex h-12 items-center justify-center gap-2 rounded-full bg-brand-gradient font-semibold text-white shadow-brand">
-                <Mail className="size-5" /> Email {firstName(other.name)}
-              </a>
-              <p className="mt-3 text-center text-xs text-muted">
-                {isSeeker ? 'Say hi and ask about next steps.' : 'Reach out to set up a first conversation.'}
-              </p>
-            </div>
+            ) : (
+              <div className="p-5">
+                <p className="text-xs font-bold tracking-wider text-subtle uppercase">Contact</p>
+                <div className="mt-3 flex items-center gap-3">
+                  <Avatar name={candidate.name} src={match.candidate_profile?.profile_picture_url} className="size-11 text-sm" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold">{candidate.name}</p>
+                    <p className="truncate text-sm text-muted">{candidate.email}</p>
+                  </div>
+                  <button onClick={copy} className="grid size-10 place-items-center rounded-full text-muted hover:bg-soft hover:text-ink" aria-label="Copy email">
+                    {copied ? <Check className="size-5 text-like" /> : <Copy className="size-5" />}
+                  </button>
+                </div>
+                <a href={`mailto:${candidate.email}?subject=${subject}`} className="mt-4 flex h-12 items-center justify-center gap-2 rounded-full bg-brand-gradient font-semibold text-white shadow-brand">
+                  <Mail className="size-5" /> Email {firstName(candidate.name)}
+                </a>
+                <p className="mt-3 text-center text-xs text-muted">Reach out to set up a first conversation.</p>
+              </div>
+            )}
           </section>
         </div>
 
-        <section className="rounded-[24px] bg-surface p-5 shadow-card ring-1 ring-line/60 sm:p-6">
-          {isSeeker ? (
-            <>
-              <p className="mb-4 text-xs font-bold tracking-wider text-subtle uppercase">The role</p>
-              <JobDetails job={match.job} matchedSkills={overlap} />
-            </>
-          ) : (
-            <>
-              <p className="mb-4 text-xs font-bold tracking-wider text-subtle uppercase">Candidate for {match.job.title}</p>
-              <CandidateDetails name={match.candidate.name} profile={match.candidate_profile} matchedSkills={overlap} />
-            </>
-          )}
+        <section className="overflow-hidden rounded-[24px] bg-surface shadow-card ring-1 ring-line/60">
+          {isSeeker
+            ? <JobDetails job={match.job} matchedSkills={overlap} withCover />
+            : <CandidateDetails name={candidate.name} profile={match.candidate_profile} matchedSkills={overlap} email={candidate.email} withCover />}
         </section>
       </div>
 
@@ -134,7 +146,7 @@ export default function MatchDetail() {
         </div>
       )}
 
-      <Sheet open={confirming} onClose={() => setConfirming(false)} title={`Unmatch with ${firstName(other.name)}?`}>
+      <Sheet open={confirming} onClose={() => setConfirming(false)} title={`Unmatch with ${otherName}?`}>
         <p className="text-sm leading-relaxed text-muted">
           The match will disappear from both of your lists. You won't be able to match on {match.job.title} again.
         </p>
