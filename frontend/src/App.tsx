@@ -6,6 +6,8 @@ import { AuthProvider } from './context/AuthContext'
 import { MatchCelebrationProvider } from './context/MatchCelebrationContext'
 import { ToastProvider } from './context/ToastContext'
 import Login from './pages/auth/Login'
+import MatchDetail from './pages/MatchDetail'
+import Matches from './pages/Matches'
 import Register from './pages/auth/Register'
 import Discover from './pages/Discover'
 import NotFound from './pages/NotFound'
@@ -24,6 +26,8 @@ export default function App() {
             <Route element={<RequireAuth><AppShell /></RequireAuth>}>
               <Route index element={<Navigate to="/discover" replace />} />
               <Route path="discover" element={<Discover />} />
+              <Route path="matches" element={<Matches />} />
+              <Route path="matches/:id" element={<MatchDetail />} />
               <Route path="profile" element={<Profile />} />
               <Route path="jobs" element={<RequireRole role="recruiter"><MyJobs /></RequireRole>} />
             </Route>

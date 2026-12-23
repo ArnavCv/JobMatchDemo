@@ -41,7 +41,7 @@ const GRADIENTS = [
 ]
 export function gradientFor(seed: string | null | undefined): string {
   let hash = 0
-  for (const ch of seed ?? '') hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
+  for (const ch of seed ?? '') hash = (hash * 37 + ch.charCodeAt(0)) >>> 0
   return GRADIENTS[hash % GRADIENTS.length]
 }
 
