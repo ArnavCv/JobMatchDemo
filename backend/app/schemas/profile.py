@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, computed_field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 from app.storage import public_url
 
@@ -10,6 +10,15 @@ class ProfileCreate(BaseModel):
     location: str | None = None
     skills: str | None = None
     experience: str | None = None
+    years_experience: int | None = Field(default=None, ge=0, le=60)
+    work_history: str | None = None
+    education: str | None = None
+    certifications: str | None = None
+    languages: str | None = None
+    work_mode: str | None = None
+    availability: str | None = None
+    linkedin_url: str | None = None
+    portfolio_url: str | None = None
 
 
 class ProfileUpdate(BaseModel):
@@ -18,6 +27,15 @@ class ProfileUpdate(BaseModel):
     location: str | None = None
     skills: str | None = None
     experience: str | None = None
+    years_experience: int | None = Field(default=None, ge=0, le=60)
+    work_history: str | None = None
+    education: str | None = None
+    certifications: str | None = None
+    languages: str | None = None
+    work_mode: str | None = None
+    availability: str | None = None
+    linkedin_url: str | None = None
+    portfolio_url: str | None = None
 
 
 class ProfileOut(BaseModel):
@@ -32,6 +50,16 @@ class ProfileOut(BaseModel):
     profile_picture_path: str | None
     resume_path: str | None
     voice_note_path: str | None
+    years_experience: int | None = None
+    work_history: str | None = None
+    education: str | None = None
+    certifications: str | None = None
+    languages: str | None = None
+    work_mode: str | None = None
+    availability: str | None = None
+    linkedin_url: str | None = None
+    portfolio_url: str | None = None
+    cover_image_path: str | None = None
     created_at: datetime | None
 
     @computed_field
@@ -48,6 +76,11 @@ class ProfileOut(BaseModel):
     @property
     def voice_note_url(self) -> str | None:
         return public_url(self.voice_note_path)
+
+    @computed_field
+    @property
+    def cover_image_url(self) -> str | None:
+        return public_url(self.cover_image_path)
 
 
 class MyProfileOut(ProfileOut):

@@ -9,6 +9,7 @@ from app.models.job import Job
 from app.models.match import Match
 from app.models.profile import Profile
 from app.models.user import User
+from app.schemas.job import JobOut
 from app.schemas.match import MatchOut
 from app.services import skill_match
 
@@ -26,8 +27,8 @@ def to_match_out(db: Session, match: Match, viewer: User) -> MatchOut:
 
     return MatchOut.model_validate({
         "id": match.id, "status": match.status, "is_new": is_new, "created_at": match.created_at,
-        "job": match.job, "candidate": match.candidate, "candidate_profile": profile,
-        "recruiter": match.job.recruiter, "match_score": score,
+        "job": JobOut.for_viewer(match.job, viewer.role), "candidate": match.candidate, "candidate_profile": profile,
+        "recruiter": None if viewer.role == "job_seeker" else match.job.recruiter, "match_score": score,
     }, from_attributes=True)
 
 

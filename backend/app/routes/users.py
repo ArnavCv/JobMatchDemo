@@ -22,4 +22,8 @@ def get_user_by_id(id: int, db: Session = Depends(get_db), current_user: User = 
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"User with id: {id} does not exist")
 
+    # Job seekers deal with companies, recruiters stay private to them
+    if current_user.role == "job_seeker" and user.role != "job_seeker" and user.id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"User with id: {id} does not exist")
+
     return user

@@ -8,7 +8,8 @@ from app.schemas.user import UserOut
 
 
 class MatchOut(BaseModel):
-    """Once matched, both sides see each other's contact details (UserOut includes email)."""
+    """Once matched, the recruiter sees the candidate's contact details (UserOut includes email).
+    The seeker sees the company: recruiter is None and the job carries no recruiter info."""
     id: int
     status: str
     is_new: bool
@@ -16,5 +17,5 @@ class MatchOut(BaseModel):
     job: JobOut
     candidate: UserOut
     candidate_profile: ProfileOut | None
-    recruiter: UserOut
+    recruiter: UserOut | None = None
     match_score: int

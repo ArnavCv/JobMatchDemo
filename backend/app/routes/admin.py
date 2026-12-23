@@ -164,7 +164,7 @@ def delete_user(id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="The admin account can't be deleted")
 
     profile = db.query(Profile).filter(Profile.user_id == id).first()
-    files = [profile.profile_picture_path, profile.resume_path, profile.voice_note_path] if profile else []
+    files = [profile.profile_picture_path, profile.resume_path, profile.voice_note_path, profile.cover_image_path] if profile else []
 
     db.delete(user)
     db.commit()

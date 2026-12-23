@@ -78,6 +78,20 @@ async def upload_profile_picture(file: UploadFile = File(..., description="JPG o
     return to_my_profile(profile, current_user.role)
 
 
+@router.post("/me/cover", response_model=MyProfileOut)
+async def upload_cover_image(file: UploadFile = File(..., description="Banner behind your card, JPG or PNG, max 5 MB"), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+
+    profile = get_own_profile_or_404(db, current_user)
+
+    new_path = await save_upload(file, "covers", IMAGE_TYPES)
+    delete_file(profile.cover_image_path)
+    profile.cover_image_path = new_path
+    db.commit()
+    db.refresh(profile)
+
+    return to_my_profile(profile, current_user.role)
+
+
 @router.post("/me/resume", response_model=MyProfileOut)
 async def upload_resume(file: UploadFile = File(..., description="PDF, max 5 MB"), db: Session = Depends(get_db), current_user: User = Depends(require_role("job_seeker"))):
 

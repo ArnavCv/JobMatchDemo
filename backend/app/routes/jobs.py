@@ -1,6 +1,6 @@
 from typing import List, Literal
 
-from fastapi import APIRouter, Depends, status, HTTPException, Response, Query
+from fastapi import APIRouter, Depends, File, status, HTTPException, Response, Query, UploadFile
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
@@ -15,6 +15,7 @@ from app.models.user import User
 from app.schemas.job import JobCard, JobCreate, JobUpdate, JobOut, JobWithStats
 from app.schemas.swipe import CandidateCard
 from app.services import skill_match
+from app.storage import IMAGE_TYPES, delete_file, save_upload
 
 router = APIRouter()
 
@@ -57,7 +58,8 @@ def list_jobs(
     cards = []
     for job in query.all():
         score, matched = skill_match(seeker_skills, job.skills)
-        cards.append(JobCard.model_validate({**JobOut.model_validate(job).model_dump(), "match_score": score, "matched_skills": matched}))
+        job_out = JobOut.for_viewer(job, current_user.role).model_dump(exclude={"logo_url", "cover_image_url"})
+        cards.append(JobCard.model_validate({**job_out, "match_score": score, "matched_skills": matched}))
 
     cards.sort(key=lambda c: (c.match_score, c.created_at), reverse=True)
     return cards[:limit]
@@ -75,7 +77,7 @@ def list_my_jobs(db: Session = Depends(get_db), current_user: User = Depends(req
         reviewed = db.query(CandidateSwipe).filter(CandidateSwipe.job_id == job.id).count()
         matches = db.query(Match).filter(Match.job_id == job.id, Match.status == "matched").count()
         result.append(JobWithStats.model_validate({
-            **JobOut.model_validate(job).model_dump(),
+            **JobOut.model_validate(job).model_dump(exclude={"logo_url", "cover_image_url"}),
             "likes": likes, "pending_review": likes - reviewed, "matches": matches
         }))
 
@@ -99,7 +101,7 @@ def get_job(id: int, db: Session = Depends(get_db), current_user: User = Depends
     if not job:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail = f"Job with id: {id} not found")
     
-    return job
+    return JobOut.for_viewer(job, current_user.role)
 
 @router.get("/{id}/candidates", response_model=List[CandidateCard])
 def list_candidates(
@@ -155,3 +157,23 @@ def update_job(id: int, updated_job: JobUpdate, db: Session = Depends(get_db), c
     db.commit()
     
     return job_query.first()
+
+
+async def replace_job_image(db: Session, id: int, current_user: User, file: UploadFile, field: str, folder: str) -> Job:
+    job = get_owned_job_or_error(db, id, current_user)
+    new_path = await save_upload(file, folder, IMAGE_TYPES)
+    delete_file(getattr(job, field))
+    setattr(job, field, new_path)
+    db.commit()
+    db.refresh(job)
+    return job
+
+
+@router.post("/{id}/logo", response_model=JobOut)
+async def upload_job_logo(id: int, file: UploadFile = File(..., description="Company logo, JPG or PNG, max 5 MB"), db: Session = Depends(get_db), current_user: User = Depends(require_role("recruiter"))):
+    return await replace_job_image(db, id, current_user, file, "logo_path", "logos")
+
+
+@router.post("/{id}/cover", response_model=JobOut)
+async def upload_job_cover(id: int, file: UploadFile = File(..., description="Banner for the job card, JPG or PNG, max 5 MB"), db: Session = Depends(get_db), current_user: User = Depends(require_role("recruiter"))):
+    return await replace_job_image(db, id, current_user, file, "cover_image_path", "covers")
