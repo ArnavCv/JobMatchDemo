@@ -9,6 +9,7 @@ import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 import Discover from './pages/Discover'
 import NotFound from './pages/NotFound'
+import Profile from './pages/Profile'
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
             <Route element={<RequireAuth><AppShell /></RequireAuth>}>
               <Route index element={<Navigate to="/discover" replace />} />
               <Route path="discover" element={<Discover />} />
+              <Route path="profile" element={<Profile />} />
             </Route>
 
             <Route path="*" element={<NotFound />} />
