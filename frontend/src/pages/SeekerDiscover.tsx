@@ -8,7 +8,6 @@ import { ActionBar } from '../components/swipe/ActionBar'
 import { SwipeDeck, type SwipeDeckHandle } from '../components/swipe/SwipeDeck'
 import { Button } from '../components/ui/Button'
 import { EmptyState } from '../components/ui/EmptyState'
-import { Sheet } from '../components/ui/Sheet'
 import { PageLoader } from '../components/ui/Spinner'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -25,7 +24,7 @@ export default function SeekerDiscover() {
   const [cards, setCards] = useState<JobCard[]>([])
   const [loading, setLoading] = useState(true)
   const [exhausted, setExhausted] = useState(false)
-  const [details, setDetails] = useState<JobCard | null>(null)
+  const [detailsOpen, setDetailsOpen] = useState(false)
 
   const swiped = useRef(new Set<number>())
   const fetching = useRef(false)
@@ -99,11 +98,19 @@ export default function SeekerDiscover() {
       {top ? (
         <>
           <div className="relative mx-auto min-h-0 w-full max-w-[400px] flex-1 md:max-h-[600px]">
-            <SwipeDeck ref={deckRef} items={cards} getKey={(j) => j.id} onSwipe={onSwipe} renderCard={(job) => <JobCardView job={job} />} />
+            <SwipeDeck
+              ref={deckRef}
+              items={cards}
+              getKey={(j) => j.id}
+              onSwipe={onSwipe}
+              onExpandedChange={setDetailsOpen}
+              renderFace={(job, view) => <JobCardView job={job} onExpand={view.expand} />}
+              renderDetails={(job) => <JobDetails job={job} matchedSkills={job.matched_skills} withCover />}
+            />
           </div>
           <div className="mx-auto mt-5 w-full max-w-[400px]">
-            <ActionBar onPass={() => deckRef.current?.swipe(false)} onLike={() => deckRef.current?.swipe(true)} onInfo={() => setDetails(top)} />
-            <p className="mt-4 hidden text-center text-xs text-subtle md:block">Tip: use ← and → on your keyboard</p>
+            <ActionBar onPass={() => deckRef.current?.swipe(false)} onLike={() => deckRef.current?.swipe(true)} onInfo={() => deckRef.current?.toggleDetails()} infoOpen={detailsOpen} />
+            <p className="mt-4 hidden text-center text-xs text-subtle md:block">Tap a card for details · ← → to swipe · ↑ ↓ to open and close</p>
           </div>
         </>
       ) : (
@@ -118,17 +125,6 @@ export default function SeekerDiscover() {
         </div>
       )}
 
-      <Sheet open={!!details} onClose={() => setDetails(null)} title="Job details">
-        {details && (
-          <>
-            <JobDetails job={details} matchedSkills={details.matched_skills} />
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <Button variant="secondary" onClick={() => { setDetails(null); setTimeout(() => deckRef.current?.swipe(false), 250) }}>Pass</Button>
-              <Button onClick={() => { setDetails(null); setTimeout(() => deckRef.current?.swipe(true), 250) }}>I'm interested</Button>
-            </div>
-          </>
-        )}
-      </Sheet>
     </div>
   )
 }

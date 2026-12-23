@@ -59,3 +59,42 @@ export function prettySkill(skill: string): string {
   const key = skill.trim().toLowerCase()
   return SKILL_NAMES[key] ?? key.charAt(0).toUpperCase() + key.slice(1)
 }
+
+/** "₹18-30 LPA", "₹12 LPA" or null */
+export function salaryRange(min: number | null | undefined, max: number | null | undefined): string | null {
+  if (min == null && max == null) return null
+  if (min != null && max != null && min !== max) return `₹${min}–${max} LPA`
+  return `₹${min ?? max} LPA`
+}
+
+/** "2-5 yrs", "8+ yrs", "Fresher" or null */
+export function experienceRange(min: number | null | undefined, max: number | null | undefined): string | null {
+  if (min == null && max == null) return null
+  if (!min && max != null && max <= 1) return 'Fresher'
+  if (min != null && max != null) return `${min}–${max} yrs`
+  return `${min ?? max}+ yrs`
+}
+
+export function lines(text: string | null | undefined): string[] {
+  return (text ?? '').split('\n').map((l) => l.trim()).filter(Boolean)
+}
+
+export interface Entry { title: string; org?: string; dates?: string; note?: string }
+
+/** Work history / education lines: "Title | Company | 2021 - Present | What you did" */
+export function parseEntries(text: string | null | undefined): Entry[] {
+  return lines(text).map((line) => {
+    const [title, org, dates, note] = line.split('|').map((p) => p.trim())
+    return { title, org: org || undefined, dates: dates || undefined, note: note || undefined }
+  })
+}
+
+export function yearsLabel(years: number | null | undefined): string | null {
+  if (years == null) return null
+  if (years === 0) return 'Fresher'
+  return `${years} ${years === 1 ? 'yr' : 'yrs'} experience`
+}
+
+export function hostOf(url: string): string {
+  try { return new URL(url).host.replace(/^www\./, '') } catch { return url }
+}

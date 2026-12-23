@@ -10,7 +10,6 @@ import { ActionBar } from '../../components/swipe/ActionBar'
 import { SwipeDeck, type SwipeDeckHandle } from '../../components/swipe/SwipeDeck'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
-import { Sheet } from '../../components/ui/Sheet'
 import { PageLoader } from '../../components/ui/Spinner'
 import { useAuth } from '../../context/AuthContext'
 import { useCelebrate } from '../../context/MatchCelebrationContext'
@@ -28,7 +27,7 @@ export default function ReviewCandidates() {
   const [jobs, setJobs] = useState<JobWithStats[] | null>(null)
   const [candidates, setCandidates] = useState<CandidateCard[]>([])
   const [loadingDeck, setLoadingDeck] = useState(false)
-  const [details, setDetails] = useState<CandidateCard | null>(null)
+  const [detailsOpen, setDetailsOpen] = useState(false)
 
   const canSwipe = !!profile?.is_complete
   const selectedId = Number(params.get('job')) || null
@@ -142,11 +141,19 @@ export default function ReviewCandidates() {
       ) : top ? (
         <div className="flex min-h-0 flex-1 flex-col px-4">
           <div className="relative mx-auto min-h-0 w-full max-w-[400px] flex-1 md:max-h-[600px]">
-            <SwipeDeck ref={deckRef} items={candidates} getKey={(c) => c.user.id} onSwipe={onSwipe} renderCard={(c) => <CandidateCardView candidate={c} />} />
+            <SwipeDeck
+              ref={deckRef}
+              items={candidates}
+              getKey={(c) => c.user.id}
+              onSwipe={onSwipe}
+              onExpandedChange={setDetailsOpen}
+              renderFace={(c, view) => <CandidateCardView candidate={c} onExpand={view.expand} />}
+              renderDetails={(c) => <CandidateDetails name={c.user.name} profile={c.profile} matchedSkills={c.matched_skills} withCover />}
+            />
           </div>
           <div className="mx-auto mt-5 w-full max-w-[400px]">
-            <ActionBar onPass={() => deckRef.current?.swipe(false)} onLike={() => deckRef.current?.swipe(true)} onInfo={() => setDetails(top)} />
-            <p className="mt-4 hidden text-center text-xs text-subtle md:block">Tip: use ← and → on your keyboard</p>
+            <ActionBar onPass={() => deckRef.current?.swipe(false)} onLike={() => deckRef.current?.swipe(true)} onInfo={() => deckRef.current?.toggleDetails()} infoOpen={detailsOpen} />
+            <p className="mt-4 hidden text-center text-xs text-subtle md:block">Tap a card for details · ← → to swipe · ↑ ↓ to open and close</p>
           </div>
         </div>
       ) : (
@@ -163,17 +170,6 @@ export default function ReviewCandidates() {
         </div>
       )}
 
-      <Sheet open={!!details} onClose={() => setDetails(null)} title="Candidate">
-        {details && (
-          <>
-            <CandidateDetails name={details.user.name} profile={details.profile} matchedSkills={details.matched_skills} />
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <Button variant="secondary" onClick={() => { setDetails(null); setTimeout(() => deckRef.current?.swipe(false), 250) }}>Pass</Button>
-              <Button onClick={() => { setDetails(null); setTimeout(() => deckRef.current?.swipe(true), 250) }}>Match</Button>
-            </div>
-          </>
-        )}
-      </Sheet>
     </div>
   )
 }
