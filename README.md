@@ -14,7 +14,7 @@ Mobile first, works on desktop too. Light theme, swipe cards, and an "It's a mat
 - FastAPI
 - PostgreSQL + SQLAlchemy 2.0
 - JWT auth (PyJWT), passwords hashed with Argon2 (pwdlib)
-- Uploads stored on local disk, served from `/static`
+- Uploads stored on local disk and served from `/static`, or in Vercel Blob when deployed
 
 **Frontend**
 - React + TypeScript, built with Vite
@@ -109,6 +109,44 @@ Then open `https://<your-pc-ip>:5173` on the phone (`ipconfig` shows the IP). Th
 
 HTTPS is only needed for recording voice intros, since browsers only allow the microphone on secure pages. Everything else also works with plain `npm run dev` and `http://`. If the page doesn't load on the phone, allow Node.js through Windows Firewall for private networks.
 
+## Deploying on Vercel
+
+The frontend and backend go up as two separate Vercel projects from the same repo. The frontend forwards `/api/*` to the backend (see `frontend/vercel.json`), so the browser only ever talks to one domain and there's no CORS setup.
+
+On Vercel the disk is read-only, so uploads (photos, banners, logos, resumes, voice intros) go to Vercel Blob instead. That kicks in automatically when `BLOB_READ_WRITE_TOKEN` is set. Locally nothing changes, files still land in `backend/static/`.
+
+**1. Backend**
+
+- Add New Project, import the repo, set **Root Directory** to `backend`. Vercel picks up FastAPI from `app/main.py` on its own.
+- Name the project `jobmatch-api`, so it ends up at `https://jobmatch-api.vercel.app`. If that name is taken, use another one and change the URL in `frontend/vercel.json` to match.
+- In the project's **Storage** tab:
+  - add a **Neon** Postgres database, which sets `DATABASE_URL`
+  - create a **Blob** store with **public** access, which sets `BLOB_READ_WRITE_TOKEN`
+- Under **Settings → Environment Variables** add `SECRET_KEY`, `TOKEN_EXPIRE_MINUTES` (e.g. `240` so you don't get logged out mid demo), `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+- Deploy. `https://jobmatch-api.vercel.app/docs` should open Swagger.
+
+**2. Load the demo data**
+
+Run the seed from your own machine, pointed at the hosted database and Blob store. Copy the two values from the backend project's Environment Variables page:
+
+```powershell
+cd backend
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+$env:DATABASE_URL = "<Neon connection string>"
+$env:BLOB_READ_WRITE_TOKEN = "<Blob token>"
+python -m app.seed --reset
+```
+
+Values set in the terminal win over `.env`, so this doesn't touch your local database. It uploads the seed photos, banners, resumes and voice intros to Blob and creates the admin account from your `.env`. Close the terminal afterwards so the next local run doesn't go to production.
+
+**3. Frontend**
+
+- Add another project from the same repo, **Root Directory** `frontend`. Vercel detects Vite, nothing else to set.
+- Deploy and open the URL on the phone. It's HTTPS, so voice recording works without the self-signed certificate step.
+
+Limits worth knowing: Vercel caps request bodies at 4.5 MB, so pictures, banners and resumes are limited to 4 MB.
+
 ## Demo accounts
 
 Password for all of them is `password123`.
@@ -167,7 +205,7 @@ Click **Authorize** and log in with the email as the username.
 | Contact | `POST /contact` |
 | Admin | `GET /admin/stats`, `GET /admin/users`, `DELETE /admin/users/{id}`, `GET /admin/jobs`, `DELETE /admin/jobs/{id}`, `GET /admin/matches`, `GET /admin/messages`, `PATCH/DELETE /admin/messages/{id}` |
 
-Upload limits: pictures, banners and logos jpg/png up to 5 MB, resumes PDF up to 5 MB, voice notes webm/ogg/m4a/mp3 up to 2 MB.
+Upload limits: pictures, banners and logos jpg/png up to 4 MB, resumes PDF up to 4 MB, voice notes webm/ogg/m4a/mp3 up to 2 MB.
 
 ## Project structure
 
@@ -204,4 +242,4 @@ frontend/
 - Chat, push/email notifications (new matches are picked up by polling)
 - Undo for swipes
 - Alembic migrations, tables are created with `create_all` for now
-- Tests and deployment
+- Tests

@@ -197,7 +197,7 @@ export default function Profile() {
           </Card>
 
           {isSeeker && (
-            <Card className="order-4" title="Resume" subtitle="PDF, up to 5 MB.">
+            <Card className="order-4" title="Resume" subtitle="PDF, up to 4 MB.">
               {profile?.resume_url ? (
                 <div className="flex items-center gap-3 rounded-2xl bg-soft p-3">
                   <div className="grid size-10 place-items-center rounded-xl bg-surface text-brand-500"><FileText className="size-5" /></div>
