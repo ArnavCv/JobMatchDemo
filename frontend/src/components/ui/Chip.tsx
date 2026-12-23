@@ -1,6 +1,8 @@
 import clsx from 'clsx'
 import { Check } from 'lucide-react'
 
+import { prettySkill } from '../../lib/format'
+
 export function SkillChips({ skills, matched = [], limit }: { skills: string[]; matched?: string[]; limit?: number }) {
   const matchedSet = new Set(matched.map((s) => s.toLowerCase()))
   // Matched skills first, so the overlap is visible at a glance
@@ -16,12 +18,12 @@ export function SkillChips({ skills, matched = [], limit }: { skills: string[]; 
           <span
             key={skill}
             className={clsx(
-              'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold capitalize',
+              'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold',
               isMatch ? 'bg-brand-50 text-brand-600 ring-1 ring-brand-200' : 'bg-soft text-muted',
             )}
           >
             {isMatch && <Check className="size-3" strokeWidth={3} />}
-            {skill}
+            {prettySkill(skill)}
           </span>
         )
       })}

@@ -63,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!user) return
     refreshNewMatches()
-    const id = setInterval(refreshNewMatches, 20000)
+    const id = setInterval(refreshNewMatches, 10000)
     return () => clearInterval(id)
   }, [user, refreshNewMatches])
 

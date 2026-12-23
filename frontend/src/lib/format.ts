@@ -44,3 +44,15 @@ export function gradientFor(seed: string | null | undefined): string {
   for (const ch of seed ?? '') hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
   return GRADIENTS[hash % GRADIENTS.length]
 }
+
+// Skills are stored lowercase ("fastapi, aws"); show them the way people write them
+const SKILL_NAMES: Record<string, string> = {
+  aws: 'AWS', css: 'CSS', sql: 'SQL', html: 'HTML', ios: 'iOS', 'ci/cd': 'CI/CD', fastapi: 'FastAPI',
+  postgresql: 'PostgreSQL', typescript: 'TypeScript', javascript: 'JavaScript', pytorch: 'PyTorch',
+  'ux research': 'UX research', 'react native': 'React Native', 'machine learning': 'Machine learning',
+  kubernetes: 'Kubernetes', github: 'GitHub', node: 'Node.js', 'node.js': 'Node.js', graphql: 'GraphQL',
+}
+export function prettySkill(skill: string): string {
+  const key = skill.trim().toLowerCase()
+  return SKILL_NAMES[key] ?? key.charAt(0).toUpperCase() + key.slice(1)
+}

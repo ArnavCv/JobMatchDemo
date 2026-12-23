@@ -4,7 +4,6 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import { infoNav } from '../../components/layout/nav'
-import { Wordmark } from '../../components/layout/Wordmark'
 
 /** Decorative card stack used on the auth screens. */
 function PreviewStack() {
@@ -61,7 +60,6 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
       {/* Form */}
       <section className="relative -mt-8 flex flex-1 flex-col rounded-t-[32px] bg-canvas px-6 pt-8 md:mt-0 md:items-center md:justify-center md:rounded-none md:px-12">
         <div className="w-full max-w-sm md:mx-auto">
-          <div className="mb-1 hidden md:block"><Wordmark className="text-lg" /></div>
           <h2 className="text-2xl font-bold">{title}</h2>
           <p className="mt-1 mb-7 text-sm text-muted">{subtitle}</p>
           {children}

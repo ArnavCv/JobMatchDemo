@@ -115,7 +115,7 @@ export const api = {
     request<SwipeResult>('POST', '/swipes/candidates', { json: { job_id: jobId, candidate_id: candidateId, action: like } }),
 
   // Matches
-  matches: () => get<Match[]>('/matches/'),
+  matches: (markSeen = true) => get<Match[]>(`/matches/?mark_seen=${markSeen}`),
   match: (id: number) => get<Match>(`/matches/${id}`),
   newMatchCount: () => get<{ new_matches: number }>('/matches/new-count'),
   unmatch: (id: number) => request<Match>('POST', `/matches/${id}/unmatch`),
