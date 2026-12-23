@@ -194,6 +194,7 @@ def list_jobs(db: Session = Depends(get_db)):
     return [
         AdminJob(
             id=j.id, title=j.title, company=j.company, location=j.location, created_at=j.created_at,
+            logo_url=public_url(j.logo_path),
             recruiter_name=j.recruiter.name, recruiter_email=j.recruiter.email,
             likes=likes.get(j.id, 0), passes=passes.get(j.id, 0),
             pending=likes.get(j.id, 0) - reviewed.get(j.id, 0), matches=matches.get(j.id, 0),

@@ -88,6 +88,12 @@ def list_my_jobs(db: Session = Depends(get_db), current_user: User = Depends(req
 def create_job(job: JobCreate, db: Session = Depends(get_db), current_user: User = Depends(require_role("recruiter"))):
     
     new_job = Job(recruiter_id=current_user.id, **job.model_dump())
+
+    # Same company as your last post: reuse its logo and banner so you don't upload them every time
+    previous = db.query(Job).filter(Job.recruiter_id == current_user.id).order_by(Job.created_at.desc()).first()
+    if previous and previous.company == new_job.company:
+        new_job.logo_path, new_job.cover_image_path = previous.logo_path, previous.cover_image_path
+
     db.add(new_job)
     db.commit()
     db.refresh(new_job)
@@ -162,8 +168,12 @@ def update_job(id: int, updated_job: JobUpdate, db: Session = Depends(get_db), c
 async def replace_job_image(db: Session, id: int, current_user: User, file: UploadFile, field: str, folder: str) -> Job:
     job = get_owned_job_or_error(db, id, current_user)
     new_path = await save_upload(file, folder, IMAGE_TYPES)
-    delete_file(getattr(job, field))
+    old_path = getattr(job, field)
     setattr(job, field, new_path)
+    db.flush()
+    # Jobs from one company can share a logo/banner file: only delete it when nothing uses it any more
+    if old_path and not db.query(Job).filter(getattr(Job, field) == old_path).first():
+        delete_file(old_path)
     db.commit()
     db.refresh(job)
     return job

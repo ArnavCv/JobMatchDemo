@@ -66,6 +66,7 @@ class AdminJob(BaseModel):
     title: str
     company: str | None
     location: str | None
+    logo_url: str | None = None
     created_at: datetime | None
     recruiter_name: str
     recruiter_email: str
