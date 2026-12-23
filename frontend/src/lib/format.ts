@@ -32,12 +32,12 @@ export const roleLabel = (role: string) => (role === 'recruiter' ? 'Recruiter' :
 
 // Stable pastel gradient per string, used for initials avatars and company tiles
 const GRADIENTS = [
-  'from-brand-400 to-apricot-500',
-  'from-violet-400 to-fuchsia-400',
-  'from-sky-400 to-indigo-400',
-  'from-emerald-400 to-teal-500',
+  'from-brand-400 to-accent-500',
+  'from-slate-500 to-slate-700',
+  'from-sky-400 to-cyan-600',
+  'from-emerald-400 to-teal-600',
   'from-amber-400 to-orange-500',
-  'from-rose-400 to-pink-500',
+  'from-violet-400 to-indigo-600',
 ]
 export function gradientFor(seed: string | null | undefined): string {
   let hash = 0

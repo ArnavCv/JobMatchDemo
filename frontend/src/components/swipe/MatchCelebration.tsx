@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Heart } from 'lucide-react'
+import { BriefcaseBusiness, Handshake } from 'lucide-react'
 
 import { Avatar } from '../ui/Avatar'
 
@@ -22,25 +22,29 @@ export function MatchCelebration({ open, me, them, themSquare, subtitle, onView,
           className="fixed inset-0 z-[60] flex flex-col items-center justify-center overflow-hidden bg-brand-gradient px-8 text-center text-white"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         >
-          {/* Floating hearts */}
-          {Array.from({ length: 14 }).map((_, i) => (
+          {/* Briefcases scattered in the background, gently floating */}
+          {Array.from({ length: 16 }).map((_, i) => (
             <motion.span
               key={i}
-              className="absolute text-white/25"
-              style={{ left: `${(i * 37) % 100}%`, fontSize: 14 + ((i * 7) % 22) }}
-              initial={{ y: '110vh' }}
-              animate={{ y: '-20vh' }}
-              transition={{ duration: 5 + (i % 5), repeat: Infinity, delay: i * 0.35, ease: 'linear' }}
+              className="absolute text-white/20"
+              style={{ left: `${(i * 37 + 4) % 92}%`, top: `${(i * 53 + 6) % 92}%`, rotate: `${((i * 23) % 40) - 20}deg` }}
+              initial={{ opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1, y: [0, -14, 0] }}
+              transition={{
+                opacity: { delay: 0.1 + i * 0.04, duration: 0.4 },
+                scale: { delay: 0.1 + i * 0.04, duration: 0.4 },
+                y: { duration: 3 + (i % 3), repeat: Infinity, ease: 'easeInOut', delay: i * 0.1 },
+              }}
             >
-              <Heart fill="currentColor" strokeWidth={0} />
+              <BriefcaseBusiness style={{ width: 18 + ((i * 7) % 22), height: 18 + ((i * 7) % 22) }} strokeWidth={1.6} />
             </motion.span>
           ))}
 
           <motion.h2
-            className="relative text-5xl leading-none font-black tracking-tight italic sm:text-6xl"
-            initial={{ scale: 0.4, rotate: -8, opacity: 0 }}
-            animate={{ scale: 1, rotate: -4, opacity: 1 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.1 }}
+            className="relative text-4xl leading-none font-extrabold tracking-tight sm:text-5xl"
+            initial={{ scale: 0.6, y: 10, opacity: 0 }}
+            animate={{ scale: 1, y: 0, opacity: 1 }}
+            transition={{ type: 'spring', stiffness: 240, damping: 18, delay: 0.1 }}
           >
             It's a match!
           </motion.h2>
@@ -49,16 +53,16 @@ export function MatchCelebration({ open, me, them, themSquare, subtitle, onView,
           </motion.p>
 
           <div className="relative my-12 flex items-center">
-            <motion.div initial={{ x: -80, opacity: 0, rotate: -12 }} animate={{ x: 12, opacity: 1, rotate: -8 }} transition={{ type: 'spring', delay: 0.25 }}>
+            <motion.div initial={{ x: -80, opacity: 0 }} animate={{ x: 12, opacity: 1 }} transition={{ type: 'spring', delay: 0.25 }}>
               <Avatar name={me.name} src={me.src} className="size-28 text-3xl ring-4 ring-white sm:size-32" />
             </motion.div>
             <motion.div
-              className="z-10 grid size-14 place-items-center rounded-full bg-white text-brand-500 shadow-lg"
-              initial={{ scale: 0 }} animate={{ scale: [0, 1.25, 1] }} transition={{ delay: 0.55, duration: 0.5 }}
+              className="z-10 grid size-16 place-items-center rounded-full bg-white text-brand-600 shadow-lg"
+              initial={{ scale: 0 }} animate={{ scale: [0, 1.2, 1] }} transition={{ delay: 0.55, duration: 0.5 }}
             >
-              <Heart className="size-7" fill="currentColor" strokeWidth={0} />
+              <Handshake className="size-8" strokeWidth={2} />
             </motion.div>
-            <motion.div initial={{ x: 80, opacity: 0, rotate: 12 }} animate={{ x: -12, opacity: 1, rotate: 8 }} transition={{ type: 'spring', delay: 0.25 }}>
+            <motion.div initial={{ x: 80, opacity: 0 }} animate={{ x: -12, opacity: 1 }} transition={{ type: 'spring', delay: 0.25 }}>
               <Avatar name={them.name} src={them.src} square={themSquare} className="size-28 text-3xl ring-4 ring-white sm:size-32" />
             </motion.div>
           </div>

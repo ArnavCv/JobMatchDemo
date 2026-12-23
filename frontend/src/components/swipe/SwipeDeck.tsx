@@ -59,7 +59,7 @@ function SwipeCard({ depth, onSwiped, children, ref }: CardProps) {
             LIKE
           </motion.div>
           <motion.div style={{ opacity: nopeOpacity }} className="pointer-events-none absolute top-8 right-6 z-20 rotate-12 rounded-xl border-4 border-nope px-3 py-1 text-3xl font-black tracking-wider text-nope">
-            NOPE
+            PASS
           </motion.div>
         </>
       )}

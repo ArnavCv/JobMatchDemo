@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, Heart, Pencil, Plus, Trash2, UsersRound } from 'lucide-react'
+import { BriefcaseBusiness, Pencil, Plus, ThumbsUp, Trash2, UsersRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 
@@ -13,7 +13,7 @@ import { api } from '../../lib/api'
 import { timeAgo } from '../../lib/format'
 import type { Job, JobWithStats } from '../../lib/types'
 
-function Stat({ icon: Icon, value, label }: { icon: typeof Heart; value: number; label: string }) {
+function Stat({ icon: Icon, value, label }: { icon: typeof ThumbsUp; value: number; label: string }) {
   return (
     <div className="flex-1 rounded-2xl bg-soft px-3 py-2.5">
       <p className="flex items-center gap-1.5 text-lg font-bold"><Icon className="size-4 text-brand-500" />{value}</p>
@@ -91,7 +91,7 @@ export default function MyJobs() {
               </div>
 
               <div className="mt-4 flex gap-2">
-                <Stat icon={Heart} value={job.likes} label="Interested" />
+                <Stat icon={ThumbsUp} value={job.likes} label="Interested" />
                 <Stat icon={UsersRound} value={job.pending_review} label="To review" />
                 <Stat icon={BriefcaseBusiness} value={job.matches} label="Matches" />
               </div>

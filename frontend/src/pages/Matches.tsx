@@ -1,4 +1,4 @@
-import { ChevronRight, MessageCircleHeart } from 'lucide-react'
+import { ChevronRight, Handshake } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 
@@ -51,7 +51,7 @@ export default function Matches() {
 
       {matches.length === 0 ? (
         <EmptyState
-          icon={MessageCircleHeart}
+          icon={Handshake}
           title="No matches yet"
           action={<Link to="/discover" className="inline-flex h-11 items-center rounded-full bg-brand-gradient px-6 text-sm font-semibold text-white shadow-brand">{isSeeker ? 'Discover jobs' : 'Review candidates'}</Link>}
         >

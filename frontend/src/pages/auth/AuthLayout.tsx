@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { Heart, MapPin, X } from 'lucide-react'
+import { Check, MapPin, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
@@ -30,7 +30,7 @@ function PreviewStack() {
           </div>
           <div className="mt-auto flex justify-center gap-4">
             <span className="grid size-10 place-items-center rounded-full bg-white text-nope shadow-md"><X className="size-5" strokeWidth={3} /></span>
-            <span className="grid size-10 place-items-center rounded-full bg-white text-like shadow-md"><Heart className="size-5" fill="currentColor" /></span>
+            <span className="grid size-10 place-items-center rounded-full bg-white text-like shadow-md"><Check className="size-5" strokeWidth={3} /></span>
           </div>
         </div>
       </motion.div>

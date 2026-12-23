@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { BriefcaseBusiness, Handshake, Heart, Layers, Lock, Search, Sparkles, Target, UserRoundPen } from 'lucide-react'
+import { ArrowLeftRight, BriefcaseBusiness, Handshake, Layers, Lock, Search, Sparkles, Target, UserRoundPen } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 
@@ -20,7 +20,7 @@ const STEPS = {
 }
 
 const VALUES = [
-  { icon: Heart, title: 'Interest goes both ways', text: 'Nobody gets contacted unless they said yes first. Every conversation starts with mutual interest.' },
+  { icon: ArrowLeftRight, title: 'Interest goes both ways', text: 'Nobody gets contacted unless they said yes first. Every conversation starts with mutual interest.' },
   { icon: Lock, title: 'Private by default', text: 'Your email stays hidden until you match. Recruiters only see you after you show interest in their role.' },
   { icon: Target, title: 'Skills over keywords', text: 'Ranking is based on the skills a role needs and the skills you have, shown openly as a fit score.' },
   { icon: Sparkles, title: 'Respect for time', text: 'A swipe takes a second. Short profiles and clear signals beat long forms and unanswered applications.' },

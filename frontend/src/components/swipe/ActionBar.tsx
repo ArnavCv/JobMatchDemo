@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Heart, Info, X } from 'lucide-react'
+import { Check, Info, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 
@@ -35,7 +35,7 @@ export function ActionBar({ onPass, onLike, onInfo, disabled }: {
         </RoundButton>
       )}
       <RoundButton onClick={onLike} label="Like" disabled={disabled} className="size-16 text-like">
-        <Heart className="size-8" fill="currentColor" strokeWidth={0} />
+        <Check className="size-8" strokeWidth={3} />
       </RoundButton>
     </div>
   )

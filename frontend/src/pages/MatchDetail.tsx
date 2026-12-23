@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Copy, HeartCrack, Mail } from 'lucide-react'
+import { ArrowLeft, Check, Copy, Mail, SearchX } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 
@@ -32,7 +32,7 @@ export default function MatchDetail() {
   }, [id])
 
   if (missing) {
-    return <EmptyState icon={HeartCrack} title="Match not found" action={<Link to="/matches" className="font-semibold text-brand-600">Back to matches</Link>} />
+    return <EmptyState icon={SearchX} title="Match not found" action={<Link to="/matches" className="font-semibold text-brand-600">Back to matches</Link>} />
   }
   if (!match || !user) return <PageLoader />
 
