@@ -4,6 +4,8 @@ A two-sided hiring platform built around mutual interest.
 
 Job seekers swipe through job postings. Recruiters review the candidates who showed interest in their jobs and swipe on them in turn. A match is made only when both sides say yes, and contact details are shared only after a match.
 
+Live at **https://jobmatch-ashy.vercel.app** (API docs at https://jobmatch-api-umber.vercel.app/docs). Demo accounts are listed below.
+
 Mobile first, works on desktop too. Light theme, swipe cards, and an "It's a match" moment when both sides say yes.
 
 ---
@@ -117,17 +119,17 @@ On Vercel the disk is read-only, so uploads (photos, banners, logos, resumes, vo
 
 **1. Backend**
 
-- Add New Project, import the repo, set **Root Directory** to `backend`. Vercel picks up FastAPI from `app/main.py` on its own.
-- Name the project `jobmatch-api`, so it ends up at `https://jobmatch-api.vercel.app`. If that name is taken, use another one and change the URL in `frontend/vercel.json` to match.
+- Add New Project, import the repo, set **Root Directory** to `backend`. `backend/vercel.json` sets the framework to FastAPI (entrypoint `app/main.py`) and runs it in Singapore, next to the database.
+- Once it's deployed, put its production URL in `frontend/vercel.json` (right now that's `https://jobmatch-api-umber.vercel.app`).
 - In the project's **Storage** tab:
-  - add a **Neon** Postgres database, which sets `DATABASE_URL`
+  - add a **Neon** Postgres database (Singapore is the closest region to India), which sets `DATABASE_URL`
   - create a **Blob** store with **public** access, which sets `BLOB_READ_WRITE_TOKEN`
 - Under **Settings → Environment Variables** add `SECRET_KEY`, `TOKEN_EXPIRE_MINUTES` (e.g. `240` so you don't get logged out mid demo), `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 - Deploy. `https://jobmatch-api.vercel.app/docs` should open Swagger.
 
 **2. Load the demo data**
 
-Run the seed from your own machine, pointed at the hosted database and Blob store. Copy the two values from the backend project's Environment Variables page:
+Run the seed from your own machine, pointed at the hosted database and Blob store. Either copy the two values from the backend project's Environment Variables page, or run `vercel env pull` inside `backend/` to get them in `.env.local`:
 
 ```powershell
 cd backend
