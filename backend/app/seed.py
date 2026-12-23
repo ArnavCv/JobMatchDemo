@@ -163,7 +163,10 @@ def main() -> None:
         for email, title, liked in RECRUITER_SWIPES:
             db.add(CandidateSwipe(job_id=jobs[title].id, candidate_id=users[email].id, action=liked))
             db.flush()
-            check_for_match(db, candidate_id=users[email].id, job_id=jobs[title].id)
+            match = check_for_match(db, candidate_id=users[email].id, job_id=jobs[title].id)
+            if match:
+                # Pre-existing history: don't pop up as a brand new match on first login
+                match.seeker_seen = match.recruiter_seen = True
 
         db.commit()
 
