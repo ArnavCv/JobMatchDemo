@@ -1,1 +1,130 @@
 # JobMatchDemo
+
+Tinder/Hinge, but for job seekers and recruiters.
+
+Job seekers swipe on jobs. Recruiters swipe on the candidates who liked their jobs. If both sides like each other, it's a match, and only then do they get each other's contact details.
+
+This is a demo copy of a personal project. Backend is done, React frontend comes next.
+
+---
+
+## Stack
+
+- FastAPI
+- PostgreSQL + SQLAlchemy 2.0
+- JWT auth (PyJWT), passwords hashed with Argon2 (pwdlib)
+- Uploads stored on local disk, served from `/static`
+
+## How it works
+
+```
+Seeker likes a job -> shows up in that job's candidate queue
+Recruiter likes the seeker back -> Match created -> both see it in /matches
+```
+
+- Seekers get a feed of jobs they haven't swiped on yet, sorted by how many of the job's required skills they have (`match_score`).
+- Recruiters only ever see candidates who liked their job, never the whole user base.
+- You can't swipe until your profile is filled in (headline, skills, experience for seekers, headline for recruiters).
+- One swipe per job/candidate, no redoing it.
+- Emails stay hidden until there's a match.
+- New matches come with an `is_new` flag for a badge. Either side can unmatch.
+- Profiles can have a picture, a resume (PDF, seekers only) and an optional voice note for "tell me about yourself".
+
+Seeker swipes and recruiter swipes are kept in two separate tables (`swipes` and `candidate_swipes`), the match check looks at both after every like.
+
+## Running it locally
+
+Needs Python 3.12+ and PostgreSQL running locally. Commands below are for Windows PowerShell.
+
+**1. Create the database**
+
+```sql
+CREATE DATABASE jobmatch_demo;
+```
+
+**2. Set up the backend**
+
+```powershell
+cd backend
+py -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env
+```
+
+Fill in your Postgres password and a `SECRET_KEY` in `.env`. You can generate a key with:
+
+```powershell
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+**3. Load demo data and start the server**
+
+```powershell
+python -m app.seed --reset
+uvicorn app.main:app --reload
+```
+
+Swagger UI is at http://127.0.0.1:8000/docs
+
+`--reset` drops and recreates the tables, so run it again whenever you want a clean demo. Without `--reset` the seed script won't touch a database that already has users in it.
+
+## Demo accounts
+
+Password for all of them is `password123`.
+
+| Email | Role | Notes |
+|---|---|---|
+| rachel@techcorp.com | recruiter | TechCorp, 3 jobs |
+| marcus@finflow.io | recruiter | FinFlow, 3 jobs |
+| aisha@demo.com | job_seeker | Backend dev, hasn't swiped yet, best one to demo with |
+| dev@demo.com | job_seeker | Frontend dev, has pending likes |
+| sara@demo.com | job_seeker | Data person, already matched with Rachel |
+
+## Trying the flow in Swagger
+
+Click **Authorize** and log in with the email as the username.
+
+1. As `aisha@demo.com`: `GET /jobs` to see the feed, then `POST /swipes` with `{"job_id": 1, "action": true}`
+2. As `rachel@techcorp.com`: `GET /jobs/mine`, then `GET /jobs/1/candidates`, Aisha should be in there
+3. Still as Rachel: `POST /swipes/candidates` with `{"job_id": 1, "candidate_id": 3, "action": true}`, response comes back with `is_match: true`
+4. `GET /matches` as either of them
+
+## Endpoints
+
+| Area | Endpoints |
+|---|---|
+| Auth | `POST /auth/register`, `POST /auth/login` |
+| Users | `GET /users/me`, `GET /users/{id}` |
+| Profiles | `POST /profiles`, `GET /profiles/me`, `PUT /profiles/me`, `POST /profiles/me/picture`, `POST /profiles/me/resume`, `POST/DELETE /profiles/me/voice-note` |
+| Jobs | `GET /jobs` (seeker feed), `GET /jobs/mine`, `POST /jobs`, `GET/PUT/DELETE /jobs/{id}`, `GET /jobs/{id}/candidates` |
+| Swipes | `POST /swipes` (seeker), `POST /swipes/candidates` (recruiter) |
+| Matches | `GET /matches`, `GET /matches/new-count`, `GET /matches/{id}`, `POST /matches/{id}/unmatch` |
+
+Upload limits: pictures jpg/png up to 5 MB, resumes PDF up to 5 MB, voice notes webm/ogg/m4a/mp3 up to 2 MB.
+
+## Project structure
+
+```
+backend/
+├── app/
+│   ├── main.py          # app setup, routers, static files
+│   ├── database.py      # engine, session, Base
+│   ├── services.py      # match check, profile completeness, skill score
+│   ├── storage.py       # upload validation + saving
+│   ├── seed.py          # demo data
+│   ├── auth/            # hashing, JWT, current user, role checks
+│   ├── models/          # SQLAlchemy tables
+│   ├── schemas/         # Pydantic request/response models
+│   └── routes/          # one router per resource
+├── .env.example
+└── requirements.txt
+frontend/                # empty for now
+```
+
+## Not in yet
+
+- Frontend (React, swipe cards, match screen, in-browser voice recording)
+- Chat, notifications
+- Alembic migrations, tables are created with `create_all` for now
+- Tests and deployment
