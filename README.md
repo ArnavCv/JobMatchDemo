@@ -1,10 +1,10 @@
-# JobMatchDemo
+# JobMatch
 
-Tinder/Hinge, but for job seekers and recruiters.
+A two-sided hiring platform built around mutual interest.
 
-Job seekers swipe on jobs. Recruiters swipe on the candidates who liked their jobs. If both sides like each other, it's a match, and only then do they get each other's contact details.
+Job seekers swipe through job postings. Recruiters review the candidates who showed interest in their jobs and swipe on them in turn. A match is made only when both sides say yes, and contact details are shared only after a match.
 
-This is a demo copy of a personal project. Backend is done, React frontend comes next.
+Status: backend is complete, React frontend is next.
 
 ---
 

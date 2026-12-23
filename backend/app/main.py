@@ -15,7 +15,7 @@ from app.storage import STATIC_DIR
 Base.metadata.create_all(bind=engine)
 
 DESCRIPTION = """
-**Tinder / Hinge for jobs.** Job seekers swipe on jobs, recruiters swipe on the candidates who liked
+**Two-sided job matching.** Job seekers swipe on jobs, recruiters swipe on the candidates who liked
 their jobs. When both sides like each other, it's a match and contact details are revealed.
 
 ### Demo flow
