@@ -31,7 +31,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             >
               {t.tone === 'success'
                 ? <CircleCheck className="size-5 shrink-0 text-like" />
-                : <CircleAlert className="size-5 shrink-0 text-brand-400" />}
+                : <CircleAlert className="size-5 shrink-0 text-red-400" />}
               {t.message}
             </motion.div>
           ))}

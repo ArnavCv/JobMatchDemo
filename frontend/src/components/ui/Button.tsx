@@ -10,7 +10,7 @@ const variants: Record<Variant, string> = {
   primary: 'bg-brand-gradient text-white shadow-brand hover:brightness-105 active:brightness-95',
   secondary: 'bg-surface text-ink border border-line hover:bg-soft',
   ghost: 'text-muted hover:bg-soft hover:text-ink',
-  danger: 'bg-surface text-brand-600 border border-brand-200 hover:bg-brand-50',
+  danger: 'bg-surface text-nope border border-nope/30 hover:bg-nope/5',
 }
 const sizes: Record<Size, string> = {
   sm: 'h-9 px-3.5 text-sm gap-1.5',

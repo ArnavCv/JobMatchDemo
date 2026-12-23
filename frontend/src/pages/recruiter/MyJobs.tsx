@@ -87,7 +87,7 @@ export default function MyJobs() {
                   <p className="text-xs text-subtle">Posted {timeAgo(job.created_at)}</p>
                 </div>
                 <button onClick={() => { setEditing(job); setFormOpen(true) }} className="grid size-9 place-items-center rounded-full text-muted hover:bg-soft hover:text-ink" aria-label="Edit job"><Pencil className="size-4" /></button>
-                <button onClick={() => setDeleting(job)} className="grid size-9 place-items-center rounded-full text-muted hover:bg-brand-50 hover:text-brand-600" aria-label="Delete job"><Trash2 className="size-4" /></button>
+                <button onClick={() => setDeleting(job)} className="grid size-9 place-items-center rounded-full text-muted hover:bg-nope/10 hover:text-nope" aria-label="Delete job"><Trash2 className="size-4" /></button>
               </div>
 
               <div className="mt-4 flex gap-2">

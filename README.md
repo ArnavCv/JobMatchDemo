@@ -37,6 +37,7 @@ Recruiter likes the seeker back -> Match created -> both see it in /matches
 - New matches come with an `is_new` flag for a badge. Either side can unmatch.
 - Profiles can have a picture, a resume (PDF, seekers only) and an optional voice note for "tell me about yourself", recorded right in the browser.
 - Contact Us messages are stored in the database.
+- There's an admin dashboard for running the platform: numbers and activity, users, jobs and the Contact Us inbox.
 
 Seeker swipes and recruiter swipes are kept in two separate tables (`swipes` and `candidate_swipes`), the match check looks at both after every like.
 
@@ -60,7 +61,7 @@ pip install -r requirements.txt
 copy .env.example .env
 ```
 
-Fill in your Postgres password and a `SECRET_KEY` in `.env`. You can generate a key with:
+Fill in your Postgres password, a `SECRET_KEY`, and the email and password you want for the admin dashboard (`ADMIN_EMAIL`, `ADMIN_PASSWORD`) in `.env`. You can generate a key with:
 
 ```powershell
 python -c "import secrets; print(secrets.token_hex(32))"
@@ -76,6 +77,8 @@ uvicorn app.main:app --reload
 Swagger UI is at http://127.0.0.1:8000/docs
 
 `--reset` drops and recreates the tables, so run it again whenever you want a clean demo. Without `--reset` the seed script won't touch a database that already has users in it.
+
+The seed also creates the admin account from `.env`. To create it or change its password later without wiping anything, run `python -m app.create_admin`.
 
 **4. Start the frontend** (in a second terminal, needs Node 20+)
 
@@ -113,6 +116,17 @@ Password for all of them is `password123`.
 | dev@demo.com | job_seeker | Frontend dev, has pending likes |
 | sara@demo.com | job_seeker | Data person, already matched with Rachel |
 
+## Admin dashboard
+
+Log in with `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `backend/.env` and you land on `/admin` instead of the swipe screens.
+
+- **Overview**: users, jobs, matches and match rate, daily activity for the last two weeks, how many likes turn into matches, most liked jobs, profile completeness, latest matches.
+- **Users**: search and filter by role, see profile status and activity, remove an account.
+- **Jobs**: every posted job with its likes, passes, pending reviews and matches. Jobs can be taken down.
+- **Messages**: the Contact Us inbox. Reply by email, mark as resolved, delete.
+
+You can't sign up as an admin. The only admin account is the one in `.env`.
+
 ## Demo flow
 
 Best with two screens, e.g. the phone as the job seeker and a laptop as the recruiter.
@@ -143,6 +157,7 @@ Click **Authorize** and log in with the email as the username.
 | Swipes | `POST /swipes` (seeker), `POST /swipes/candidates` (recruiter) |
 | Matches | `GET /matches`, `GET /matches/new-count`, `GET /matches/{id}`, `POST /matches/{id}/unmatch` |
 | Contact | `POST /contact` |
+| Admin | `GET /admin/stats`, `GET /admin/users`, `DELETE /admin/users/{id}`, `GET /admin/jobs`, `DELETE /admin/jobs/{id}`, `GET /admin/matches`, `GET /admin/messages`, `PATCH/DELETE /admin/messages/{id}` |
 
 Upload limits: pictures jpg/png up to 5 MB, resumes PDF up to 5 MB, voice notes webm/ogg/m4a/mp3 up to 2 MB.
 
@@ -156,6 +171,7 @@ backend/
 │   ├── services.py      # match check, profile completeness, skill score
 │   ├── storage.py       # upload validation + saving
 │   ├── seed.py          # demo data
+│   ├── create_admin.py  # admin account from .env
 │   ├── auth/            # hashing, JWT, current user, role checks
 │   ├── models/          # SQLAlchemy tables
 │   ├── schemas/         # Pydantic request/response models
@@ -169,7 +185,7 @@ frontend/
 │   ├── lib/             # API client, types, formatting helpers
 │   ├── context/         # auth session, toasts, match celebration
 │   ├── components/      # layout (sidebar, bottom tabs), swipe deck, cards, voice recorder, UI pieces
-│   └── pages/           # Discover, Matches, Profile, recruiter pages, About/Terms/Contact
+│   └── pages/           # Discover, Matches, Profile, recruiter pages, admin dashboard, About/Terms/Contact
 └── vite.config.ts       # dev server + API proxy
 ```
 

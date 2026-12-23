@@ -28,7 +28,10 @@ export function firstName(name: string | null | undefined): string {
   return name?.trim().split(/\s+/)[0] ?? ''
 }
 
-export const roleLabel = (role: string) => (role === 'recruiter' ? 'Recruiter' : 'Job seeker')
+export const roleLabel = (role: string) => (role === 'admin' ? 'Admin' : role === 'recruiter' ? 'Recruiter' : 'Job seeker')
+
+/** Where each role lands after signing in. */
+export const homeFor = (role: string) => (role === 'admin' ? '/admin' : '/discover')
 
 // Stable pastel gradient per string, used for initials avatars and company tiles
 const GRADIENTS = [

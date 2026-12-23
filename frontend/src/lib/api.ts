@@ -1,5 +1,5 @@
 import type {
-  CandidateCard, Job, JobCard, JobInput, JobWithStats, Match, MyProfile, ProfileInput, Role, SwipeResult, User,
+  AdminJob, AdminMatch, AdminMessage, AdminStats, AdminUser, CandidateCard, Job, JobCard, JobInput, JobWithStats, Match, MyProfile, ProfileInput, SignupRole, SwipeResult, User,
 } from './types'
 
 // In dev, Vite proxies /api to FastAPI (see vite.config.ts). Set VITE_API_URL to call the API directly instead.
@@ -84,7 +84,7 @@ export const api = {
   // Auth
   login: (email: string, password: string) =>
     request<{ access_token: string }>('POST', '/auth/login', { urlencoded: { username: email, password } }),
-  register: (data: { name: string; email: string; password: string; role: Role }) =>
+  register: (data: { name: string; email: string; password: string; role: SignupRole }) =>
     request<User>('POST', '/auth/register', { json: data }),
   me: () => get<User>('/users/me'),
 
@@ -123,6 +123,23 @@ export const api = {
   // Contact
   contact: (data: { name: string; email: string; topic: string; message: string }) =>
     request<{ id: number; message: string }>('POST', '/contact/', { json: data }),
+
+  // Admin
+  admin: {
+    stats: () => get<AdminStats>('/admin/stats'),
+    users: (params: { role?: string; q?: string } = {}) => {
+      const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]).toString()
+      return get<AdminUser[]>(`/admin/users${qs ? `?${qs}` : ''}`)
+    },
+    deleteUser: (id: number) => request<void>('DELETE', `/admin/users/${id}`),
+    jobs: () => get<AdminJob[]>('/admin/jobs'),
+    deleteJob: (id: number) => request<void>('DELETE', `/admin/jobs/${id}`),
+    matches: (limit = 50) => get<AdminMatch[]>(`/admin/matches?limit=${limit}`),
+    messages: () => get<AdminMessage[]>('/admin/messages'),
+    resolveMessage: (id: number, resolved: boolean) =>
+      request<AdminMessage>('PATCH', `/admin/messages/${id}`, { json: { resolved } }),
+    deleteMessage: (id: number) => request<void>('DELETE', `/admin/messages/${id}`),
+  },
 }
 
 /** Upload URLs come back as "/static/..."; served through the same proxy. */

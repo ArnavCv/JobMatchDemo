@@ -30,7 +30,7 @@ export default function Login() {
     setLoading(true)
     try {
       await login(email.trim(), password)
-      navigate((location.state as { from?: string } | null)?.from ?? '/discover', { replace: true })
+      navigate((location.state as { from?: string } | null)?.from ?? '/', { replace: true })
     } catch (err) {
       setError(err instanceof ApiError && err.status === 403 ? 'Wrong email or password.' : (err as Error).message)
     } finally {

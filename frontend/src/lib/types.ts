@@ -1,4 +1,5 @@
-export type Role = 'job_seeker' | 'recruiter'
+export type Role = 'job_seeker' | 'recruiter' | 'admin'
+export type SignupRole = Exclude<Role, 'admin'>
 
 export interface User {
   id: number
@@ -99,4 +100,88 @@ export interface Match {
   candidate_profile: Profile | null
   recruiter: User
   match_score: number
+}
+
+// ---------- Admin ----------
+
+export interface DayActivity {
+  day: string
+  signups: number
+  swipes: number
+  matches: number
+}
+
+export interface AdminStats {
+  seekers: number
+  recruiters: number
+  new_users_7d: number
+  complete_profiles: number
+  voice_intros: number
+  resumes: number
+  jobs: number
+  seeker_likes: number
+  seeker_passes: number
+  recruiter_likes: number
+  recruiter_passes: number
+  pending_reviews: number
+  matches: number
+  unmatched: number
+  new_matches_7d: number
+  like_rate: number
+  match_rate: number
+  open_messages: number
+  activity: DayActivity[]
+  top_jobs: { id: number; title: string; company: string | null; likes: number; matches: number }[]
+}
+
+export interface AdminUser {
+  id: number
+  name: string
+  email: string
+  role: SignupRole
+  created_at: string | null
+  headline: string | null
+  location: string | null
+  picture_url: string | null
+  profile_complete: boolean
+  has_voice: boolean
+  has_resume: boolean
+  swipes: number
+  jobs: number
+  matches: number
+}
+
+export interface AdminJob {
+  id: number
+  title: string
+  company: string | null
+  location: string | null
+  created_at: string | null
+  recruiter_name: string
+  recruiter_email: string
+  likes: number
+  passes: number
+  pending: number
+  matches: number
+}
+
+export interface AdminMatch {
+  id: number
+  status: 'matched' | 'unmatched'
+  created_at: string | null
+  candidate_name: string
+  recruiter_name: string
+  job_title: string
+  company: string | null
+}
+
+export interface AdminMessage {
+  id: number
+  name: string
+  email: string
+  topic: string
+  message: string
+  resolved: boolean
+  user_id: number | null
+  created_at: string | null
 }

@@ -13,6 +13,7 @@ function SideLink({ item, collapsed, badge }: { item: NavItem; collapsed: boolea
   return (
     <NavLink
       to={item.to}
+      end={item.end}
       title={collapsed ? item.label : undefined}
       className={({ isActive }) => clsx(
         'group relative flex h-11 items-center gap-3 rounded-2xl px-3 text-sm font-semibold transition',
@@ -35,7 +36,7 @@ function SideLink({ item, collapsed, badge }: { item: NavItem; collapsed: boolea
 }
 
 export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
-  const { user, profile, newMatches, logout } = useAuth()
+  const { user, profile, newMatches, openMessages, logout } = useAuth()
   if (!user) return null
 
   return (
@@ -59,7 +60,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
 
       <nav className="flex flex-col gap-1">
         {mainNav(user.role).map((item) => (
-          <SideLink key={item.to} item={item} collapsed={collapsed} badge={item.badge ? newMatches : undefined} />
+          <SideLink key={item.to} item={item} collapsed={collapsed} badge={item.badge === 'matches' ? newMatches : item.badge === 'messages' ? openMessages : undefined} />
         ))}
       </nav>
 

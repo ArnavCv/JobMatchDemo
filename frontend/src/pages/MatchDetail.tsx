@@ -130,7 +130,7 @@ export default function MatchDetail() {
 
       {match.status === 'matched' && (
         <div className="mt-8 text-center">
-          <button onClick={() => setConfirming(true)} className="text-sm font-semibold text-muted hover:text-brand-600">Unmatch</button>
+          <button onClick={() => setConfirming(true)} className="text-sm font-semibold text-muted hover:text-nope">Unmatch</button>
         </div>
       )}
 

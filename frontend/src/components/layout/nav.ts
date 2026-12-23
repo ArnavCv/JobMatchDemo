@@ -1,4 +1,6 @@
-import { BriefcaseBusiness, FileText, Handshake, Info, Layers, Mail, UserRound, type LucideIcon } from 'lucide-react'
+import {
+  BriefcaseBusiness, FileText, Handshake, Inbox, Info, Layers, LayoutDashboard, Mail, UserRound, UsersRound, type LucideIcon,
+} from 'lucide-react'
 
 import type { Role } from '../../lib/types'
 
@@ -6,10 +8,19 @@ export interface NavItem {
   to: string
   label: string
   icon: LucideIcon
-  badge?: 'matches'
+  badge?: 'matches' | 'messages'
+  end?: boolean
 }
 
 export function mainNav(role: Role): NavItem[] {
+  if (role === 'admin') {
+    return [
+      { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
+      { to: '/admin/users', label: 'Users', icon: UsersRound },
+      { to: '/admin/jobs', label: 'Jobs', icon: BriefcaseBusiness },
+      { to: '/admin/messages', label: 'Messages', icon: Inbox, badge: 'messages' },
+    ]
+  }
   return [
     { to: '/discover', label: role === 'recruiter' ? 'Review' : 'Discover', icon: Layers },
     ...(role === 'recruiter' ? [{ to: '/jobs', label: 'My jobs', icon: BriefcaseBusiness }] : []),

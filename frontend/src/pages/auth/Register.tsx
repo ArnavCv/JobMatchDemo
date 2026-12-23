@@ -6,10 +6,10 @@ import { Link, useNavigate } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { Field, Input } from '../../components/ui/Field'
 import { useAuth } from '../../context/AuthContext'
-import type { Role } from '../../lib/types'
+import type { SignupRole } from '../../lib/types'
 import { AuthLayout } from './AuthLayout'
 
-const ROLES: { value: Role; title: string; text: string; icon: typeof Search }[] = [
+const ROLES: { value: SignupRole; title: string; text: string; icon: typeof Search }[] = [
   { value: 'job_seeker', title: "I'm looking for work", text: 'Swipe on jobs', icon: Search },
   { value: 'recruiter', title: "I'm hiring", text: 'Post jobs, review people', icon: BriefcaseBusiness },
 ]
@@ -17,7 +17,7 @@ const ROLES: { value: Role; title: string; text: string; icon: typeof Search }[]
 export default function Register() {
   const { register } = useAuth()
   const navigate = useNavigate()
-  const [role, setRole] = useState<Role>('job_seeker')
+  const [role, setRole] = useState<SignupRole>('job_seeker')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
